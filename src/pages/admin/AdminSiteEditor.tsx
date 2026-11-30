@@ -1,10 +1,14 @@
 // @ts-nocheck
 /**
- * Editor de la página de inicio.
+ * Editor de la página de inicio y de la cinta del encabezado.
  *
  * Flujo: se edita sobre un borrador, se mira con «Vista previa» y solo al
  * pulsar «Publicar» pasa a verse en la web. Mientras tanto el público sigue
  * viendo lo publicado.
+ *
+ * Cada sección puede además tener **fechas**: así una franja o unos mensajes
+ * de temporada se encienden y se apagan solos, sin que nadie tenga que
+ * acordarse de quitarlos. Es lo que hace funcionar lo navideño.
  *
  * Todas las escrituras van por `adminWrite` (edge function con service_role),
  * nunca con la clave pública: la tabla `page_sections` no tiene política de
@@ -12,12 +16,15 @@
  */
 import { useEffect, useState, useCallback } from 'react';
 import {
-  Eye, EyeOff, ArrowUp, ArrowDown, Save, Rocket, Undo2, ExternalLink, Loader2, Plus, Trash2,
+  Eye, EyeOff, ArrowUp, ArrowDown, Save, Rocket, Undo2, ExternalLink, Loader2,
+  Plus, Trash2, CalendarClock,
 } from 'lucide-react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { adminSelect, adminUpdate, adminUpsert } from '@/lib/adminWrite';
 import { HOME_REGISTRY, HOME_DEFAULTS } from '@/components/sections/home';
+import { TOPBAR_REGISTRY, TOPBAR_DEFAULTS } from '@/lib/topBar';
+import { invalidatePageSections, dentroDeVentana } from '@/lib/pageSections';
 import { PALETTES, DEFAULT_PALETTE_ID, applyTheme, getPalette } from '@/lib/theme';
 import { cfg } from '@/lib/siteConfig';
 
@@ -28,6 +35,13 @@ const FIELDS = {
     { key: 'greeting_right', label: 'Saludo (derecha)',   type: 'text' },
     { key: 'badge',          label: 'Etiqueta superior',  type: 'i18n' },
     { key: 'subtitle',       label: 'Subtítulo',          type: 'i18n' },
+  ],
+  banner: [
+    { key: 'emoji',     label: 'Emoji',                   type: 'text' },
+    { key: 'title',     label: 'Título',                  type: 'i18n' },
+    { key: 'text',      label: 'Texto',                   type: 'i18n' },
+    { key: 'cta_label', label: 'Texto del botón',         type: 'i18n' },
+    { key: 'cta_route', label: 'Ruta del botón',          type: 'text' },
   ],
   brand: [
     { key: 'badge',         label: 'Etiqueta superior', type: 'i18n' },
@@ -44,13 +58,28 @@ const FIELDS = {
   reviews: [
     { key: 'limit', label: 'Cuántas reseñas mostrar', type: 'number' },
   ],
+  nieve: [],
+  topbar:         [{ key: 'messages', label: 'Mensajes de la cinta', type: 'messages' }],
+  topbar_navidad: [{ key: 'messages', label: 'Mensajes de la cinta', type: 'messages' }],
+};
+
+/** Secciones sin apariencia propia: no tiene sentido ofrecerles fondo ni altura. */
+const SIN_ESTILO = new Set(['nieve', 'topbar', 'topbar_navidad']);
+
+/** Nota de ayuda para las secciones que no son texto corriente. */
+const NOTAS = {
+  nieve: 'Copos cayendo sobre la parte alta de la web. No lleva texto: se enciende, se apaga y se programa con las fechas de abajo.',
+  banner: 'Franja ancha para anuncios. Con el fondo «Festivo» y las fechas puestas, es la franja navideña.',
+  topbar_navidad: 'Mientras esta versión esté dentro de sus fechas, sustituye a la cinta de siempre. Fuera de fechas vuelve la otra sola.',
+  topbar: 'Se ve en todas las páginas. Ojo: el primer mensaje es el del descuento del primer mes y se oculta solo en la página de español, así que conviene que siga siendo el primero.',
 };
 
 const FONDOS = [
-  { id: 'none',  label: 'Sin fondo' },
-  { id: 'tint',  label: 'Tintado suave' },
-  { id: 'brand', label: 'Degradado de marca' },
-  { id: 'ink',   label: 'Oscuro' },
+  { id: 'none',    label: 'Sin fondo' },
+  { id: 'tint',    label: 'Tintado suave' },
+  { id: 'brand',   label: 'Degradado de marca' },
+  { id: 'ink',     label: 'Oscuro' },
+  { id: 'festive', label: 'Festivo (marca + dorado)' },
 ];
 const ALTURAS = [
   { id: 'sm', label: 'Compacta' },
@@ -58,8 +87,91 @@ const ALTURAS = [
   { id: 'lg', label: 'Amplia' },
 ];
 
+/* ── Fechas ──────────────────────────────────────────────────────────────
+   Se guardan con la zona de Colombia fija (-05:00; aquí no hay horario de
+   verano, así que no se mueve nunca). El «hasta» se guarda como el día
+   siguiente a las 00:00 —es decir, es exclusivo— pero en el panel se muestra
+   el último día en que SÍ se ve, que es lo que uno tiene en la cabeza. */
+const TZ = '-05:00';
+
+function aFechaLocal(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(d);
+}
+
+/** ISO del «hasta» (exclusivo) → último día visible, para mostrarlo. */
+function aFechaFinLocal(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return aFechaLocal(new Date(d.getTime() - 86400000).toISOString());
+}
+
+function desdeFecha(v) {
+  return v ? `${v}T00:00:00${TZ}` : null;
+}
+
+/** Último día visible → ISO exclusivo (el día siguiente a las 00:00). */
+function hastaFecha(v) {
+  if (!v) return null;
+  const [y, m, d] = v.split('-').map(Number);
+  const sig = new Date(Date.UTC(y, m - 1, d + 1));
+  return `${sig.toISOString().slice(0, 10)}T00:00:00${TZ}`;
+}
+
+/* ── Grupos de la pantalla ───────────────────────────────────────────── */
+const GRUPOS = [
+  {
+    page_key: 'home',
+    titulo: 'Secciones de la portada',
+    ayuda: 'Orden, apariencia y textos de la página de inicio.',
+    defaults: HOME_DEFAULTS,
+    registry: HOME_REGISTRY,
+    ordenable: true,
+  },
+  {
+    page_key: 'global',
+    titulo: 'Cinta de mensajes del encabezado',
+    ayuda: 'Los mensajes que pasan en bucle arriba, en todas las páginas.',
+    defaults: TOPBAR_DEFAULTS,
+    registry: TOPBAR_REGISTRY,
+    ordenable: false,
+  },
+];
+
+/** Normaliza una fila de la base a lo que edita la pantalla. */
+function aFila(d, r) {
+  if (!r) {
+    return {
+      page_key: d.page_key, section_key: d.section_key,
+      sort_order: d.sort_order, is_visible: d.is_visible,
+      content: d.content, style: d.style ?? {},
+      visible_from: d.visible_from ?? null,
+      visible_until: d.visible_until ?? null,
+      nueva: true,
+    };
+  }
+  return {
+    ...r,
+    sort_order: r.draft_sort_order ?? r.sort_order,
+    is_visible: r.draft_is_visible ?? r.is_visible,
+    content: r.draft_content ?? r.content ?? {},
+    style: r.draft_style ?? r.style ?? {},
+    visible_from: r.draft_visible_from ?? r.visible_from ?? null,
+    visible_until: r.draft_visible_until ?? r.visible_until ?? null,
+    tieneBorrador: r.draft_content != null || r.draft_style != null
+      || r.draft_sort_order != null || r.draft_is_visible != null
+      || r.draft_visible_from != null || r.draft_visible_until != null,
+  };
+}
+
 export default function AdminSiteEditor() {
-  const [rows, setRows] = useState([]);
+  // Un arreglo de filas por grupo, en el mismo orden que GRUPOS.
+  const [grupos, setGrupos] = useState(() => GRUPOS.map(() => []));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -68,35 +180,19 @@ export default function AdminSiteEditor() {
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await adminSelect('page_sections', {
-        filters: { page_key: 'home' },
-        order: { column: 'sort_order', ascending: true },
-      });
-
-      // Si una sección del código todavía no tiene fila, se muestra igual para
-      // poder editarla; al guardar se crea.
-      const porClave = new Map((data ?? []).map((r) => [r.section_key, r]));
-      const completas = HOME_DEFAULTS.map((d, i) => {
-        const r = porClave.get(d.section_key);
-        if (!r) {
-          return {
-            page_key: 'home', section_key: d.section_key,
-            sort_order: d.sort_order, is_visible: d.is_visible,
-            content: d.content, style: d.style, nueva: true,
-          };
-        }
-        return {
-          ...r,
-          sort_order: r.draft_sort_order ?? r.sort_order,
-          is_visible: r.draft_is_visible ?? r.is_visible,
-          content: r.draft_content ?? r.content ?? {},
-          style: r.draft_style ?? r.style ?? {},
-          tieneBorrador: r.draft_content != null || r.draft_style != null
-            || r.draft_sort_order != null || r.draft_is_visible != null,
-        };
-      }).sort((a, b) => a.sort_order - b.sort_order);
-
-      setRows(completas);
+      const listas = await Promise.all(GRUPOS.map(async (g) => {
+        const data = await adminSelect('page_sections', {
+          filters: { page_key: g.page_key },
+          order: { column: 'sort_order', ascending: true },
+        });
+        // Si una sección del código todavía no tiene fila, se muestra igual
+        // para poder editarla; al guardar se crea.
+        const porClave = new Map((data ?? []).map((r) => [r.section_key, r]));
+        return g.defaults
+          .map((d) => aFila(d, porClave.get(d.section_key)))
+          .sort((a, b) => a.sort_order - b.sort_order);
+      }));
+      setGrupos(listas);
       setPaleta(cfg('theme_palette', DEFAULT_PALETTE_ID));
     } catch (e) {
       setMsg({ tipo: 'error', texto: 'No se pudo cargar: ' + (e?.message ?? e) });
@@ -107,39 +203,76 @@ export default function AdminSiteEditor() {
 
   useEffect(() => { void cargar(); }, [cargar]);
 
-  const editar = (idx, cambios) =>
-    setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, ...cambios } : r)));
+  const editar = (g, idx, cambios) =>
+    setGrupos((prev) => prev.map((lista, gi) =>
+      gi !== g ? lista : lista.map((r, i) => (i === idx ? { ...r, ...cambios } : r))));
 
-  const editarContenido = (idx, key, valor) =>
-    setRows((prev) => prev.map((r, i) =>
-      i === idx ? { ...r, content: { ...r.content, [key]: valor } } : r));
+  const editarContenido = (g, idx, key, valor) =>
+    setGrupos((prev) => prev.map((lista, gi) =>
+      gi !== g ? lista : lista.map((r, i) =>
+        i === idx ? { ...r, content: { ...r.content, [key]: valor } } : r)));
 
-  const mover = (idx, delta) => {
-    const destino = idx + delta;
-    if (destino < 0 || destino >= rows.length) return;
-    const copia = [...rows];
-    [copia[idx], copia[destino]] = [copia[destino], copia[idx]];
-    setRows(copia.map((r, i) => ({ ...r, sort_order: i + 1 })));
+  const mover = (g, idx, delta) => {
+    setGrupos((prev) => prev.map((lista, gi) => {
+      if (gi !== g) return lista;
+      const destino = idx + delta;
+      if (destino < 0 || destino >= lista.length) return lista;
+      const copia = [...lista];
+      [copia[idx], copia[destino]] = [copia[destino], copia[idx]];
+      return copia.map((r, i) => ({ ...r, sort_order: i + 1 }));
+    }));
+  };
+
+  /** Las filas de un grupo, listas para escribir. */
+  const paraGuardar = (gi, publicando) => grupos[gi].map((r) => ({
+    page_key: GRUPOS[gi].page_key,
+    section_key: r.section_key,
+    ...(publicando
+      ? {
+        sort_order: r.sort_order,
+        is_visible: r.is_visible,
+        content: r.content,
+        style: r.style,
+        visible_from: r.visible_from,
+        visible_until: r.visible_until,
+        draft_sort_order: null,
+        draft_is_visible: null,
+        draft_content: null,
+        draft_style: null,
+        draft_visible_from: null,
+        draft_visible_until: null,
+      }
+      : {
+        // Si la fila es nueva hay que darle también los campos publicados, o
+        // quedaría una sección sin contenido para el público.
+        ...(r.nueva ? {
+          sort_order: r.sort_order, is_visible: r.is_visible,
+          content: r.content, style: r.style,
+          visible_from: r.visible_from, visible_until: r.visible_until,
+        } : {}),
+        draft_sort_order: r.sort_order,
+        draft_is_visible: r.is_visible,
+        draft_content: r.content,
+        draft_style: r.style,
+        draft_visible_from: r.visible_from,
+        draft_visible_until: r.visible_until,
+      }),
+    updated_at: new Date().toISOString(),
+  }));
+
+  const escribirTodo = async (publicando) => {
+    for (let gi = 0; gi < GRUPOS.length; gi += 1) {
+      await adminUpsert('page_sections', paraGuardar(gi, publicando), 'page_key,section_key');
+    }
+    await guardarPaleta();
+    invalidatePageSections(); // que el propio navegador vea el cambio ya
   };
 
   /** Guarda en el borrador. Lo público no cambia. */
   const guardarBorrador = async () => {
     setSaving(true); setMsg(null);
     try {
-      await adminUpsert('page_sections', rows.map((r) => ({
-        page_key: 'home',
-        section_key: r.section_key,
-        // Si la fila es nueva hay que darle también los campos publicados, o
-        // quedaría una sección sin contenido para el público.
-        ...(r.nueva ? { sort_order: r.sort_order, is_visible: r.is_visible, content: r.content, style: r.style } : {}),
-        draft_sort_order: r.sort_order,
-        draft_is_visible: r.is_visible,
-        draft_content: r.content,
-        draft_style: r.style,
-        updated_at: new Date().toISOString(),
-      })), 'page_key,section_key');
-
-      await guardarPaleta();
+      await escribirTodo(false);
       setMsg({ tipo: 'ok', texto: 'Borrador guardado. Míralo con «Vista previa».' });
       await cargar();
     } catch (e) {
@@ -151,21 +284,7 @@ export default function AdminSiteEditor() {
   const publicar = async () => {
     setSaving(true); setMsg(null);
     try {
-      await adminUpsert('page_sections', rows.map((r) => ({
-        page_key: 'home',
-        section_key: r.section_key,
-        sort_order: r.sort_order,
-        is_visible: r.is_visible,
-        content: r.content,
-        style: r.style,
-        draft_sort_order: null,
-        draft_is_visible: null,
-        draft_content: null,
-        draft_style: null,
-        updated_at: new Date().toISOString(),
-      })), 'page_key,section_key');
-
-      await guardarPaleta();
+      await escribirTodo(true);
       setMsg({ tipo: 'ok', texto: 'Publicado. Ya se ve en la web.' });
       await cargar();
     } catch (e) {
@@ -176,10 +295,14 @@ export default function AdminSiteEditor() {
   const descartarBorrador = async () => {
     setSaving(true); setMsg(null);
     try {
-      await adminUpdate('page_sections', {
-        draft_sort_order: null, draft_is_visible: null,
-        draft_content: null, draft_style: null,
-      }, undefined, { page_key: 'home' });
+      for (const g of GRUPOS) {
+        await adminUpdate('page_sections', {
+          draft_sort_order: null, draft_is_visible: null,
+          draft_content: null, draft_style: null,
+          draft_visible_from: null, draft_visible_until: null,
+        }, undefined, { page_key: g.page_key });
+      }
+      invalidatePageSections();
       setMsg({ tipo: 'ok', texto: 'Borrador descartado.' });
       await cargar();
     } catch (e) {
@@ -200,7 +323,7 @@ export default function AdminSiteEditor() {
     applyTheme(getPalette(id).tokens); // se ve al momento en el propio panel
   };
 
-  const hayBorrador = rows.some((r) => r.tieneBorrador);
+  const hayBorrador = grupos.some((lista) => lista.some((r) => r.tieneBorrador));
 
   if (loading) {
     return (
@@ -218,8 +341,9 @@ export default function AdminSiteEditor() {
         <header className="mb-6">
           <h1 className="text-2xl font-black">Página de inicio</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Cambia textos, orden, colores y qué secciones se ven. Los cambios se
-            guardan como borrador y no salen a la web hasta que pulses Publicar.
+            Cambia textos, orden, colores, fechas y qué secciones se ven. Los
+            cambios se guardan como borrador y no salen a la web hasta que
+            pulses Publicar.
           </p>
         </header>
 
@@ -256,74 +380,28 @@ export default function AdminSiteEditor() {
           </div>
         </section>
 
-        {/* ── Secciones ───────────────────────────────────────────── */}
-        <div className="space-y-4">
-          {rows.map((r, idx) => (
-            <section key={r.section_key} className="rounded-2xl border border-border bg-card overflow-hidden">
-              <header className="flex items-center gap-2 px-5 py-3 bg-muted/40 border-b border-border">
-                <span className="text-xs font-mono text-muted-foreground w-6">{idx + 1}</span>
-                <h3 className="font-bold flex-1">
-                  {HOME_REGISTRY[r.section_key]?.label ?? r.section_key}
-                  {r.tieneBorrador && (
-                    <span className="ml-2 text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
-                      con cambios sin publicar
-                    </span>
-                  )}
-                </h3>
-                <Button size="sm" variant="ghost" onClick={() => mover(idx, -1)} disabled={idx === 0} title="Subir">
-                  <ArrowUp className="w-4 h-4" />
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => mover(idx, 1)} disabled={idx === rows.length - 1} title="Bajar">
-                  <ArrowDown className="w-4 h-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant={r.is_visible ? 'ghost' : 'secondary'}
-                  onClick={() => editar(idx, { is_visible: !r.is_visible })}
-                  title={r.is_visible ? 'Ocultar en la web' : 'Mostrar en la web'}
-                >
-                  {r.is_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                </Button>
-              </header>
+        {/* ── Secciones, por grupo ────────────────────────────────── */}
+        {GRUPOS.map((g, gi) => (
+          <div key={g.page_key} className="mb-10">
+            <h2 className="font-bold text-lg">{g.titulo}</h2>
+            <p className="text-sm text-muted-foreground mb-4">{g.ayuda}</p>
 
-              <div className={`p-5 space-y-4 ${r.is_visible ? '' : 'opacity-50'}`}>
-                {/* estilo */}
-                <div className="grid grid-cols-2 gap-4">
-                  <label className="block">
-                    <span className="text-xs font-semibold text-muted-foreground">Fondo</span>
-                    <select
-                      className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-                      value={r.style?.bg ?? 'none'}
-                      onChange={(e) => editar(idx, { style: { ...r.style, bg: e.target.value } })}
-                    >
-                      {FONDOS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="text-xs font-semibold text-muted-foreground">Altura</span>
-                    <select
-                      className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-                      value={r.style?.pad ?? 'md'}
-                      onChange={(e) => editar(idx, { style: { ...r.style, pad: e.target.value } })}
-                    >
-                      {ALTURAS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
-                    </select>
-                  </label>
-                </div>
-
-                {/* campos */}
-                {(FIELDS[r.section_key] ?? []).map((f) => (
-                  <Campo
-                    key={f.key}
-                    def={f}
-                    valor={r.content?.[f.key]}
-                    onChange={(v) => editarContenido(idx, f.key, v)}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+            <div className="space-y-4">
+              {grupos[gi].map((r, idx) => (
+                <Seccion
+                  key={r.section_key}
+                  fila={r}
+                  idx={idx}
+                  total={grupos[gi].length}
+                  grupo={g}
+                  onEditar={(cambios) => editar(gi, idx, cambios)}
+                  onEditarContenido={(key, valor) => editarContenido(gi, idx, key, valor)}
+                  onMover={(delta) => mover(gi, idx, delta)}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
 
         {/* ── Barra de acciones ───────────────────────────────────── */}
         <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur border-t border-border px-4 py-3 z-50">
@@ -353,11 +431,142 @@ export default function AdminSiteEditor() {
   );
 }
 
+/* ── Una sección ─────────────────────────────────────────────────────── */
+
+function Seccion({ fila: r, idx, total, grupo, onEditar, onEditarContenido, onMover }) {
+  const programada = r.visible_from || r.visible_until;
+  const activaHoy = r.is_visible && dentroDeVentana(r);
+  const nota = NOTAS[r.section_key];
+
+  return (
+    <section className="rounded-2xl border border-border bg-card overflow-hidden">
+      <header className="flex items-center gap-2 px-5 py-3 bg-muted/40 border-b border-border">
+        {grupo.ordenable && (
+          <span className="text-xs font-mono text-muted-foreground w-6">{idx + 1}</span>
+        )}
+        <h3 className="font-bold flex-1 flex flex-wrap items-center gap-2">
+          {grupo.registry[r.section_key]?.label ?? r.section_key}
+          {r.tieneBorrador && (
+            <span className="text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+              con cambios sin publicar
+            </span>
+          )}
+          {programada && (
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+              activaHoy ? 'text-green-800 bg-green-100' : 'text-slate-600 bg-slate-100'}`}>
+              {activaHoy ? 'activa hoy' : 'fuera de fechas hoy'}
+            </span>
+          )}
+        </h3>
+        {grupo.ordenable && (
+          <>
+            <Button size="sm" variant="ghost" onClick={() => onMover(-1)} disabled={idx === 0} title="Subir">
+              <ArrowUp className="w-4 h-4" />
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => onMover(1)} disabled={idx === total - 1} title="Bajar">
+              <ArrowDown className="w-4 h-4" />
+            </Button>
+          </>
+        )}
+        <Button
+          size="sm"
+          variant={r.is_visible ? 'ghost' : 'secondary'}
+          onClick={() => onEditar({ is_visible: !r.is_visible })}
+          title={r.is_visible ? 'Ocultar en la web' : 'Mostrar en la web'}
+        >
+          {r.is_visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+        </Button>
+      </header>
+
+      <div className={`p-5 space-y-4 ${r.is_visible ? '' : 'opacity-50'}`}>
+        {nota && <p className="text-xs text-muted-foreground leading-relaxed">{nota}</p>}
+
+        {!SIN_ESTILO.has(r.section_key) && (
+          <div className="grid grid-cols-2 gap-4">
+            <label className="block">
+              <span className="text-xs font-semibold text-muted-foreground">Fondo</span>
+              <select
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                value={r.style?.bg ?? 'none'}
+                onChange={(e) => onEditar({ style: { ...r.style, bg: e.target.value } })}
+              >
+                {FONDOS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold text-muted-foreground">Altura</span>
+              <select
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                value={r.style?.pad ?? 'md'}
+                onChange={(e) => onEditar({ style: { ...r.style, pad: e.target.value } })}
+              >
+                {ALTURAS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+              </select>
+            </label>
+          </div>
+        )}
+
+        {/* ── Fechas ───────────────────────────────────────────── */}
+        <div className="rounded-xl border border-border bg-muted/20 p-4">
+          <div className="flex items-center gap-2 mb-1">
+            <CalendarClock className="w-4 h-4 text-muted-foreground" />
+            <span className="text-xs font-semibold text-muted-foreground">
+              Mostrar solo entre estas fechas
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Déjalas vacías para que se vea siempre. Los dos días cuentan
+            completos, en hora de Colombia.
+          </p>
+          <div className="grid grid-cols-2 gap-4">
+            <label className="block">
+              <span className="text-xs text-muted-foreground">Desde</span>
+              <input
+                type="date"
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                value={aFechaLocal(r.visible_from)}
+                onChange={(e) => onEditar({ visible_from: desdeFecha(e.target.value) })}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs text-muted-foreground">Hasta (incluido)</span>
+              <input
+                type="date"
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                value={aFechaFinLocal(r.visible_until)}
+                onChange={(e) => onEditar({ visible_until: hastaFecha(e.target.value) })}
+              />
+            </label>
+          </div>
+          {programada && (
+            <Button
+              size="sm" variant="ghost" className="mt-2"
+              onClick={() => onEditar({ visible_from: null, visible_until: null })}
+            >
+              Quitar las fechas
+            </Button>
+          )}
+        </div>
+
+        {(FIELDS[r.section_key] ?? []).map((f) => (
+          <Campo
+            key={f.key}
+            def={f}
+            valor={r.content?.[f.key]}
+            onChange={(v) => onEditarContenido(f.key, v)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ── Campos ──────────────────────────────────────────────────────────── */
 
 function Campo({ def, valor, onChange }) {
-  if (def.type === 'i18n')   return <CampoI18n def={def} valor={valor} onChange={onChange} />;
-  if (def.type === 'cards')  return <CampoTarjetas def={def} valor={valor} onChange={onChange} />;
+  if (def.type === 'i18n')     return <CampoI18n def={def} valor={valor} onChange={onChange} />;
+  if (def.type === 'cards')    return <CampoTarjetas def={def} valor={valor} onChange={onChange} />;
+  if (def.type === 'messages') return <CampoMensajes def={def} valor={valor} onChange={onChange} />;
   if (def.type === 'number') {
     return (
       <label className="block">
@@ -417,6 +626,75 @@ function CampoI18n({ def, valor, onChange }) {
         value={v[tab] ?? ''}
         onChange={(e) => onChange({ ...v, [tab]: e.target.value })}
       />
+    </div>
+  );
+}
+
+/**
+ * Lista de mensajes de la cinta, con pestañas de idioma.
+ *
+ * Añadir y quitar actúa sobre los dos idiomas a la vez, para que el mensaje
+ * número 1 sea el mismo en español y en inglés: la página de español oculta
+ * ese primero por posición, y si las listas se descuadraran ocultaría un
+ * mensaje distinto en cada idioma.
+ */
+function CampoMensajes({ def, valor, onChange }) {
+  const [tab, setTab] = useState('es');
+  const v = (valor && typeof valor === 'object' && !Array.isArray(valor)) ? valor : {};
+  const es = Array.isArray(v.es) ? v.es : [];
+  const en = Array.isArray(v.en) ? v.en : [];
+  const lista = tab === 'es' ? es : en;
+  const largo = Math.max(es.length, en.length);
+
+  const editarUno = (i, texto) =>
+    onChange({ ...v, [tab]: Array.from({ length: largo }, (_, j) => (j === i ? texto : (lista[j] ?? ''))) });
+
+  const añadir = () =>
+    onChange({ ...v, es: [...es, ''], en: [...en, ''] });
+
+  const quitar = (i) =>
+    onChange({ ...v, es: es.filter((_, j) => j !== i), en: en.filter((_, j) => j !== i) });
+
+  return (
+    <div>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-xs font-semibold text-muted-foreground">{def.label}</span>
+        <div className="flex gap-1">
+          {['es', 'en'].map((l) => (
+            <button
+              key={l}
+              onClick={() => setTab(l)}
+              className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                tab === l ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <Button size="sm" variant="secondary" className="ml-auto" onClick={añadir}>
+          <Plus className="w-3 h-3 mr-1" /> Añadir mensaje
+        </Button>
+      </div>
+
+      <div className="space-y-2">
+        {Array.from({ length: largo }).map((_, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <span className="text-xs font-mono text-muted-foreground w-4">{i + 1}</span>
+            <input
+              className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              value={lista[i] ?? ''}
+              onChange={(e) => editarUno(i, e.target.value)}
+              placeholder={tab === 'es' ? 'Mensaje en español' : 'Message in English'}
+            />
+            <Button size="sm" variant="ghost" onClick={() => quitar(i)} title="Quitar mensaje">
+              <Trash2 className="w-4 h-4 text-red-600" />
+            </Button>
+          </div>
+        ))}
+        {largo === 0 && (
+          <p className="text-xs text-muted-foreground">Sin mensajes. La cinta usará los del código.</p>
+        )}
+      </div>
     </div>
   );
 }

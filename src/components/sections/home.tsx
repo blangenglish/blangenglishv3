@@ -15,7 +15,10 @@ import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import StudentReviews from '@/components/StudentReviews';
-import { tx, bgClass, padClass, withDefaults } from '@/lib/pageSections';
+import {
+  tx, bgClass, padClass, esFondoOscuro, withDefaults,
+  NAVIDAD_DESDE, NAVIDAD_HASTA,
+} from '@/lib/pageSections';
 import type { Lang, PageSection, SectionStyle } from '@/lib/pageSections';
 
 const staggerContainer = {
@@ -36,7 +39,7 @@ interface SectionProps {
 /* ── HERO ─────────────────────────────────────────────────────────────── */
 export function HomeHero({ content, style, lang }: SectionProps) {
   const c = withDefaults(content, HOME_DEFAULT_CONTENT.hero);
-  const oscuro = style?.bg === 'brand' || style?.bg === 'ink';
+  const oscuro = esFondoOscuro(style);
 
   return (
     <section className={`relative overflow-hidden ${padClass(style)}`}>
@@ -174,6 +177,91 @@ export function HomePrograms({ content, style, lang }: SectionProps) {
   );
 }
 
+/* ── FRANJA DE AVISO / TEMPORADA ──────────────────────────────────────── */
+/**
+ * Franja ancha para anuncios de temporada (Navidad, promociones puntuales).
+ *
+ * No tiene nada de navideño cosido en el código: lo navideño son el texto, el
+ * emoji, el fondo `festive` y la ventana de fechas, y todo eso se edita en el
+ * panel. Pasado diciembre, la misma sección sirve para la siguiente promoción
+ * sin tocar una línea.
+ */
+export function HomeBanner({ content, style, lang }: SectionProps) {
+  const navigate = useNavigate();
+  const c = withDefaults(content, HOME_DEFAULT_CONTENT.banner);
+  const oscuro = esFondoOscuro(style);
+  const titulo = tx(c.title, lang);
+  const texto = tx(c.text, lang);
+  const cta = tx(c.cta_label, lang);
+
+  if (!titulo && !texto) return null;
+
+  return (
+    <section className={`relative z-10 overflow-hidden ${padClass(style)} ${bgClass(style)}`}>
+      {/* Filos dorados arriba y abajo: el detalle festivo que no obliga a
+          cambiar la paleta de la marca. */}
+      <div className="absolute inset-x-0 top-0 h-px bg-[var(--gold)]/60" />
+      <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--gold)]/60" />
+
+      <div className="container mx-auto px-4 relative z-10">
+        <motion.div
+          className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-center sm:text-left"
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4 }}
+        >
+          {c.emoji && (
+            <span className="text-4xl sm:text-5xl shrink-0" aria-hidden="true">{c.emoji as string}</span>
+          )}
+
+          <div className="flex-1">
+            {titulo && (
+              <h2 className={`text-xl sm:text-3xl font-black leading-tight tracking-tight ${oscuro ? 'text-white' : 'text-foreground'}`}>
+                {titulo}
+              </h2>
+            )}
+            {texto && (
+              <p className={`text-sm sm:text-base mt-1.5 ${oscuro ? 'text-white/80' : 'text-muted-foreground'}`}>
+                {texto}
+              </p>
+            )}
+          </div>
+
+          {/* Mismo patrón de color que las tarjetas de programa: el fondo sale
+              de un token y el hover va con opacidad, que no depende del orden
+              en que Tailwind emita las reglas. */}
+          {cta && c.cta_route && (
+            <Button
+              onClick={() => navigate(c.cta_route as string)}
+              className="shrink-0 rounded-xl px-6 py-5 font-bold gap-2 bg-[var(--gold)] text-[#2A1A00] hover:opacity-90 transition-opacity shadow-lg"
+            >
+              {cta}
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ── NIEVE ────────────────────────────────────────────────────────────── */
+/**
+ * Capa de nieve sobre la parte alta de la página.
+ *
+ * Es una sección como las demás —se enciende, se apaga y se programa por
+ * fechas desde el panel— solo que en vez de contenido pinta un adorno. Así la
+ * nieve llega el 1 de diciembre y se va el 7 de enero sin que nadie tenga que
+ * acordarse, igual que la franja.
+ *
+ * Todo el efecto es CSS: ni imágenes ni JavaScript, no bloquea clics y se
+ * desactiva solo si el visitante pidió menos movimiento en su sistema.
+ */
+export function HomeNieve() {
+  return <div className="decor-nieve decor-nieve--pagina" aria-hidden="true" />;
+}
+
 /* ── RESEÑAS ──────────────────────────────────────────────────────────── */
 export function HomeReviews({ content }: SectionProps) {
   const limit = Number(content?.limit) || 6;
@@ -220,15 +308,28 @@ export const HOME_DEFAULT_CONTENT = {
       },
     ],
   },
+  banner: {
+    emoji: '🎄',
+    title: { es: '¡Felices fiestas desde BLANG!', en: 'Happy holidays from BLANG!' },
+    text: {
+      es: 'Empieza el año hablando otro idioma: 25% de descuento en tu primer mes.',
+      en: 'Start the year speaking another language: 25% off your first month.',
+    },
+    cta_label: { es: 'Ver precios', en: 'See pricing' },
+    cta_route: '/ingles',
+  },
+  nieve: {},
   reviews: { limit: 6 },
 } as const;
 
 /** Qué componente pinta cada sección, y cómo se llama en el panel. */
 export const HOME_REGISTRY = {
   hero:     { Component: HomeHero,     label: 'Hero de bienvenida' },
+  banner:   { Component: HomeBanner,   label: 'Franja de temporada' },
   brand:    { Component: HomeBrand,    label: 'Bloque de marca' },
   programs: { Component: HomePrograms, label: 'Tarjetas de programa' },
   reviews:  { Component: HomeReviews,  label: 'Reseñas de alumnos' },
+  nieve:    { Component: HomeNieve,    label: 'Nieve navideña' },
 } as const;
 
 export type HomeSectionKey = keyof typeof HOME_REGISTRY;
@@ -236,7 +337,11 @@ export type HomeSectionKey = keyof typeof HOME_REGISTRY;
 /** Orden y estilo por defecto: lo que se pinta si la base está vacía. */
 export const HOME_DEFAULTS: PageSection[] = [
   { page_key: 'home', section_key: 'hero',     sort_order: 1, is_visible: true, content: HOME_DEFAULT_CONTENT.hero,     style: { bg: 'brand', pad: 'lg' } },
-  { page_key: 'home', section_key: 'brand',    sort_order: 2, is_visible: true, content: HOME_DEFAULT_CONTENT.brand,    style: { bg: 'none',  pad: 'md' } },
-  { page_key: 'home', section_key: 'programs', sort_order: 3, is_visible: true, content: HOME_DEFAULT_CONTENT.programs, style: { bg: 'none',  pad: 'md' } },
-  { page_key: 'home', section_key: 'reviews',  sort_order: 4, is_visible: true, content: HOME_DEFAULT_CONTENT.reviews,  style: { bg: 'none',  pad: 'md' } },
+  { page_key: 'home', section_key: 'banner',   sort_order: 2, is_visible: true, content: HOME_DEFAULT_CONTENT.banner,   style: { bg: 'festive', pad: 'sm' },
+    visible_from: NAVIDAD_DESDE, visible_until: NAVIDAD_HASTA },
+  { page_key: 'home', section_key: 'brand',    sort_order: 3, is_visible: true, content: HOME_DEFAULT_CONTENT.brand,    style: { bg: 'none',  pad: 'md' } },
+  { page_key: 'home', section_key: 'programs', sort_order: 4, is_visible: true, content: HOME_DEFAULT_CONTENT.programs, style: { bg: 'none',  pad: 'md' } },
+  { page_key: 'home', section_key: 'reviews',  sort_order: 5, is_visible: true, content: HOME_DEFAULT_CONTENT.reviews,  style: { bg: 'none',  pad: 'md' } },
+  { page_key: 'home', section_key: 'nieve',    sort_order: 6, is_visible: true, content: HOME_DEFAULT_CONTENT.nieve,    style: { bg: 'none',  pad: 'sm' },
+    visible_from: NAVIDAD_DESDE, visible_until: NAVIDAD_HASTA },
 ];

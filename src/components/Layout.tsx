@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Menu, X, BookOpen, Video, TrendingUp, LayoutDashboard, LogIn, UserPlus, ChevronLeft } from 'lucide-react';
@@ -11,6 +11,7 @@ import type { AuthModal } from '@/lib/index';
 import { useLanguage } from '@/lib/language';
 import { translations } from '@/lib/translations';
 import { useSetting } from '@/lib/useSiteConfig';
+import { useTopBarMessages } from '@/lib/topBar';
 import { Globe } from 'lucide-react';
 
 // ── Parte 16: mensajes rotativos DENTRO de la barra blanca del header ──────
@@ -80,11 +81,15 @@ export function Layout({ children, isLoggedIn = false, onOpenAuth, onLogout, use
   // descuento de primer mes, exclusivo del curso de inglés (Parte 8/13/17) —
   // nunca debe verse en la página de español. Se filtra por índice (no por
   // texto) para que funcione igual sin importar el idioma de interfaz.
-  // useMemo evita crear un arreglo nuevo en cada render (TopMessageBar
-  // reinicia su rotación cuando la referencia de `messages` cambia).
-  const topBarMessages = useMemo(
-    () => (location.pathname === ROUTE_PATHS.SPANISH ? t.topBar.messages.slice(1) : t.topBar.messages),
-    [location.pathname, t.topBar.messages]
+  //
+  // Los textos ya no están escritos aquí: se editan en el panel y pueden
+  // tener versión de temporada (la navideña entra y sale sola por fechas).
+  // El hook devuelve una referencia estable y cae a los textos del código si
+  // la base no responde, así que la cinta nunca se queda vacía ni reinicia su
+  // recorrido en cada render.
+  const topBarMessages = useTopBarMessages(
+    lang,
+    location.pathname === ROUTE_PATHS.SPANISH,
   );
 
   // Scroll to top on every route change
