@@ -119,6 +119,14 @@
   --pad-sm: 2rem;
   --pad-md: 3rem;
   --pad-lg: 4rem;
+
+  /* Acentos de temporada (Navidad). Son dorados, no rojo y verde: la idea es
+     que lo festivo se apoye sobre el morado de marca en vez de sustituirlo.
+     No están en el catálogo de paletas porque no los elige el admin; se
+     encienden solos con la ventana de fechas de la sección. */
+  --gold:      #E8B931;
+  --gold-soft: #F7E3A1;
+  --gold-deep: #A9781A;
 }
 
 @media (min-width: 640px) {
@@ -156,6 +164,76 @@
 @utility section-pad-sm { padding-block: var(--pad-sm); }
 @utility section-pad-md { padding-block: var(--pad-md); }
 @utility section-pad-lg { padding-block: var(--pad-lg); }
+
+/* Fondo festivo: el degradado de marca con un remate dorado. Si el admin
+   cambia de paleta, esto cambia con ella y sigue conjuntando. */
+@utility surface-festive {
+  background-image: linear-gradient(
+    100deg,
+    var(--brand-from),
+    var(--brand-to) 55%,
+    var(--gold-deep)
+  );
+}
+
+/* ── Adorno de nieve ──────────────────────────────────────────────────────
+   CSS a mano, no clases de Tailwind: son dos capas repetidas con
+   radial-gradient que caen en bucle. Pesa cero (ni imágenes ni JS) y al
+   apagarse la sección desaparece con ella.
+   `pointer-events: none` para no bloquear ningún clic, y se desactiva
+   entera si el visitante pidió menos movimiento. */
+@keyframes blang-nieve {
+  from { transform: translate3d(0, -100px, 0); }
+  to   { transform: translate3d(0, 100%, 0); }
+}
+
+.decor-nieve {
+  position: absolute;
+  inset: -100px 0 0 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.decor-nieve::before,
+.decor-nieve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px,  rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(2px 2px at 110px 80px, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(2px 2px at 180px 20px, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(3px 3px at 240px 140px, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(2px 2px at 60px 180px, rgb(255 255 255 / 0.75), transparent);
+  background-size: 300px 220px;
+  animation: blang-nieve 11s linear infinite;
+  will-change: transform;
+}
+
+.decor-nieve::after {
+  background-size: 420px 320px;
+  opacity: 0.6;
+  animation-duration: 18s;
+  animation-delay: -6s;
+}
+
+/* Variante de página: cubre la franja superior de la ventana y se desvanece
+   hacia abajo, para que la nieve se note en el hero y no moleste al leer el
+   resto. `fixed` a propósito: así no crece con el alto de la página. */
+.decor-nieve--pagina {
+  position: fixed;
+  inset: -100px 0 auto 0;
+  height: 90vh;
+  z-index: 5;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decor-nieve::before,
+  .decor-nieve::after { animation: none; }
+}
 
 .dark {
   --background: oklch(0.12 0.01 285);

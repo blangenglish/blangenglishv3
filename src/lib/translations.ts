@@ -14,6 +14,11 @@ export const translations = {
     // rotan solos. El de 25% (Parte 24: antes 50%) es un gancho — no dice
     // "gratis" porque es un descuento, no un mes gratuito (y solo aplica a
     // Plan Mensual, Parte 13).
+    //
+    // OJO: estos textos ya NO son los que se pintan. La cinta se edita desde
+    // /adminblang/sitio y vive en `page_sections` (page_key='global'); los
+    // valores de respaldo están en src/lib/topBar.ts. Esto se deja solo como
+    // referencia histórica — cambiarlo aquí no cambia nada en la web.
     topBar: {
       messages: [
         'Aprovecha el 25% en tu primer mes',
