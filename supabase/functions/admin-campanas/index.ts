@@ -103,10 +103,17 @@ function renderizar(opts: {
   const botonUrl = urlSegura(c.boton_url);
   const imagen = urlSegura(c.imagen_url);
 
+  // Lo normal es pegar el correo entero de una vez, no ir campo por campo.
+  // Así que los saltos de línea que escribió el admin mandan: una línea en
+  // blanco abre párrafo nuevo y un salto suelto es un salto de línea. Sin
+  // esto, pegar un texto con forma sale como un muro de letras.
   const cuerpoParrafos = parrafos
-    .map((p) => String(p ?? '').trim())
+    .flatMap((p) => String(p ?? '').split(/\r?\n[ \t]*\r?\n/))
+    .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p style="margin:0 0 16px;color:#4B5563;font-size:16px;line-height:1.65">${rellenar(p)}</p>`)
+    .map((p) => `<p style="margin:0 0 16px;color:#4B5563;font-size:16px;line-height:1.65">${
+      rellenar(p).replace(/\r?\n/g, '<br>')
+    }</p>`)
     .join('');
 
   return `<!DOCTYPE html>
@@ -145,7 +152,7 @@ function renderizar(opts: {
             </td></tr>
           </table>` : ''}
 
-          ${c.despedida ? `<p style="margin:24px 0 0;color:#6B7280;font-size:15px;line-height:1.6">${rellenar(c.despedida)}</p>` : ''}
+          ${c.despedida ? `<p style="margin:24px 0 0;color:#6B7280;font-size:15px;line-height:1.6">${rellenar(c.despedida).replace(/\r?\n/g, '<br>')}</p>` : ''}
         </td></tr>
 
         <tr><td style="background:#FAF5FF;padding:22px 40px;text-align:center;border-top:1px solid #EDE9FE">
@@ -171,12 +178,13 @@ function textoPlano(contenido: Record<string, unknown>, nombre: string, urlBaja:
   const c = contenido ?? {};
   const n = primerNombre(nombre);
   const sub = (t: unknown) => String(t ?? '').replace(/\{nombre\}/g, n || 'hola');
-  const parrafos = (Array.isArray(c.parrafos) ? c.parrafos : []).map(sub).filter(Boolean);
+  const parrafos = (Array.isArray(c.parrafos) ? c.parrafos : [])
+    .map(sub).map((p) => p.trim()).filter(Boolean);
   return [
     n ? `Hola, ${n}` : '',
     sub(c.titulo),
     '',
-    ...parrafos,
+    parrafos.join('\n\n'),
     c.boton_texto && urlSegura(c.boton_url) ? `\n${sub(c.boton_texto)}: ${urlSegura(c.boton_url)}` : '',
     sub(c.despedida),
     '',

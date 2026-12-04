@@ -550,16 +550,22 @@ export default function AdminEmails() {
 
           <div>
             <span className="text-xs font-semibold text-muted-foreground">Texto</span>
-            <div className="space-y-2 mt-1">
+            {/* Lo natural es pegar el correo entero aquí, no ir trozo a trozo,
+                así que la caja es grande y los saltos de línea se respetan. */}
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Escríbelo o pégalo entero. Se respeta como lo escribas: deja una
+              línea en blanco para separar párrafos.
+            </p>
+            <div className="space-y-2 mt-2">
               {(campana.contenido.parrafos ?? []).map((p, i) => (
                 <div key={i} className="flex gap-2">
                   <textarea
-                    rows={3}
-                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm resize-y"
+                    rows={12}
+                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm leading-relaxed resize-y"
                     value={p}
                     disabled={textoFijo}
                     onChange={(e) => editarParrafo(i, e.target.value)}
-                    placeholder="Un párrafo del correo…"
+                    placeholder={'El texto del correo.\n\nUna línea en blanco empieza un párrafo nuevo.'}
                   />
                   {!textoFijo && (campana.contenido.parrafos ?? []).length > 1 && (
                     <Button size="sm" variant="ghost" title="Quitar párrafo"
@@ -572,14 +578,9 @@ export default function AdminEmails() {
                 </div>
               ))}
             </div>
-            {!textoFijo && (
-              <Button size="sm" variant="secondary" className="mt-2"
-                      onClick={() => editarContenido({
-                        parrafos: [...(campana.contenido.parrafos ?? []), ''],
-                      })}>
-                <Plus className="w-3 h-3 mr-1" /> Añadir párrafo
-              </Button>
-            )}
+            {/* Ya no hay botón de «añadir párrafo»: para eso está dar dos
+                veces a Enter. Las cajas de más solo salen en campañas
+                guardadas antes, y se pueden quitar una a una. */}
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
@@ -599,7 +600,7 @@ export default function AdminEmails() {
           <div>
             <span className="text-xs font-semibold text-muted-foreground">Despedida</span>
             <textarea
-              rows={2}
+              rows={3}
               className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-y"
               value={campana.contenido.despedida ?? ''}
               disabled={textoFijo}
