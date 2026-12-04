@@ -313,6 +313,22 @@ Deno.serve(async (req: Request) => {
       return json({ campana: data });
     }
 
+    // ── Renombrar ───────────────────────────────────────────────────
+    // El nombre es de uso interno: no sale en el correo, así que cambiarlo
+    // no altera lo que recibió nadie. Por eso se puede en cualquier momento,
+    // incluso en una campaña ya enviada, donde ponerle nombre es justo lo que
+    // hace falta para reconocerla meses después.
+    if (accion === 'renombrar') {
+      const nombre = String(cuerpo.nombre ?? '').trim().slice(0, 200);
+      if (!nombre) return json({ error: 'El nombre no puede quedar vacío.' }, 400);
+      const { data, error } = await db.from('email_campaigns')
+        .update({ nombre, actualizado_en: new Date().toISOString() })
+        .eq('id', cuerpo.id).select('id,nombre').maybeSingle();
+      if (error) return json({ error: error.message }, 400);
+      if (!data) return json({ error: 'No se encontró la campaña' }, 404);
+      return json({ campana: data });
+    }
+
     if (accion === 'borrar') {
       const { error } = await db.from('email_campaigns').delete().eq('id', cuerpo.id);
       if (error) return json({ error: error.message }, 400);
@@ -328,8 +344,12 @@ Deno.serve(async (req: Request) => {
         .select('*').eq('id', cuerpo.id).maybeSingle();
       if (errO || !orig) return json({ error: 'No se encontró la campaña' }, 404);
 
+      // Sin quitar el «(copia)» que ya traiga, copiar tres veces deja un
+      // «(copia) (copia) (copia)» que no dice nada de la campaña.
+      const base = String(orig.nombre ?? 'Campaña').replace(/(\s*\(copia\))+\s*$/i, '').trim();
+
       const { data, error } = await db.from('email_campaigns').insert({
-        nombre: `${String(orig.nombre ?? 'Campaña')} (copia)`.slice(0, 200),
+        nombre: `${base || 'Campaña'} (copia)`.slice(0, 200),
         asunto: orig.asunto,
         preencabezado: orig.preencabezado,
         contenido: orig.contenido ?? {},

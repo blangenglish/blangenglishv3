@@ -108,6 +108,13 @@ export const guardarCampana = (campana: Campana) =>
 export const borrarCampana = (id: string) =>
   llamar<{ ok: boolean }>({ accion: 'borrar', id });
 
+/**
+ * El nombre es interno y no sale en el correo, así que se puede cambiar
+ * siempre, también en una ya enviada.
+ */
+export const renombrarCampana = (id: string, nombre: string) =>
+  llamar<{ campana: { id: string; nombre: string } }>({ accion: 'renombrar', id, nombre });
+
 /** Copia texto y lista en un borrador nuevo. Es la salida de una ya enviada. */
 export const duplicarCampana = (id: string) =>
   llamar<{ campana: Campana }>({ accion: 'duplicar', id }).then((r) => r.campana);

@@ -13,7 +13,7 @@
  * Quien esté dado de baja aparece marcado y no se puede marcar: esa casilla
  * no la decide el panel.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Mail, Plus, Send, Eye, Loader2, Trash2, Users, ArrowLeft, Copy,
   CheckCircle2, XCircle, MinusCircle, RefreshCw, FlaskConical,
@@ -22,6 +22,7 @@ import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import {
   listarCampanas, obtenerCampana, guardarCampana, borrarCampana, duplicarCampana,
+  renombrarCampana,
   buscarCandidatos, previsualizar, enviarPrueba, enviarCampana, ESTADOS,
 } from '@/lib/campanas';
 
@@ -34,7 +35,9 @@ const FILTRO_INICIAL = {
 };
 
 const CAMPANA_NUEVA = () => ({
-  nombre: 'Campaña sin nombre',
+  // Con la fecha dentro, una campaña que nadie renombró sigue siendo
+  // reconocible en la lista meses después.
+  nombre: `Campaña del ${new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}`,
   asunto: '',
   preencabezado: '',
   contenido: {
@@ -67,6 +70,10 @@ export default function AdminEmails() {
   const [msg, setMsg] = useState(null);
   const [htmlPrevia, setHtmlPrevia] = useState(null);
   const [confirmando, setConfirmando] = useState(false);
+  // Último nombre que de verdad está en la base. Sirve para no mandar una
+  // petición por cada vez que el cursor sale del campo sin haber tocado nada,
+  // y para poder deshacer si lo dejan vacío.
+  const nombreGuardado = useRef('');
 
   const aviso = (tipo, texto) => setMsg({ tipo, texto });
 
@@ -104,6 +111,7 @@ export default function AdminEmails() {
         destinatarios: bruta.destinatarios ?? [],
       };
       setCampana(c);
+      nombreGuardado.current = c.nombre;
       setEnvios(e);
       setElegidos(new Set(c.destinatarios.map((d) => d.student_id)));
       await refrescarCandidatos(c.audiencia, c.destinatarios);
@@ -116,6 +124,7 @@ export default function AdminEmails() {
   const nueva = async () => {
     const c = CAMPANA_NUEVA();
     setCampana(c);
+    nombreGuardado.current = c.nombre;
     setEnvios([]);
     setElegidos(new Set());
     setVista('editor');
@@ -194,6 +203,7 @@ export default function AdminEmails() {
     try {
       const guardada = await guardarCampana({ ...campana, destinatarios });
       setCampana(guardada);
+      nombreGuardado.current = guardada.nombre;
       aviso('ok', 'Borrador guardado.');
       await cargarLista();
       return guardada;
@@ -260,6 +270,31 @@ export default function AdminEmails() {
     } catch (e) {
       aviso('error', e.message);
     } finally { setOcupado(false); }
+  };
+
+  /**
+   * Guarda el nombre al salir del campo. Va por su cuenta y no con el resto
+   * del borrador porque el nombre es interno —no sale en el correo— y por eso
+   * se puede cambiar también en una campaña ya enviada, que es justo cuando
+   * hace falta: para reconocerla dentro de seis meses.
+   */
+  const renombrar = async () => {
+    const nombre = String(campana?.nombre ?? '').trim();
+    if (!campana?.id) return;           // aún no existe: se guarda con el resto
+    if (!nombre) {                      // vacío no es un nombre: se deshace
+      setCampana((c) => ({ ...c, nombre: nombreGuardado.current }));
+      return;
+    }
+    if (nombre === nombreGuardado.current) return;
+    try {
+      await renombrarCampana(campana.id, nombre);
+      nombreGuardado.current = nombre;
+      setCampana((c) => ({ ...c, nombre }));
+      await cargarLista();
+      aviso('ok', 'Nombre cambiado.');
+    } catch (e) {
+      aviso('error', e.message);
+    }
   };
 
   /** Copia una campaña en un borrador nuevo y lo abre para editarlo. */
@@ -380,16 +415,24 @@ export default function AdminEmails() {
         </button>
 
         <header className="mb-6">
+          {/* El nombre se puede cambiar siempre, también en una ya enviada:
+              es interno y no sale en el correo. Se guarda al salir del campo,
+              porque en una enviada no hay botón de guardar que pulsar. */}
+          <label className="text-xs font-semibold text-muted-foreground">
+            Nombre de la campaña
+          </label>
           <input
-            className="text-2xl font-black bg-transparent border-b border-transparent hover:border-border focus:border-primary outline-none w-full"
+            className="block text-2xl font-black bg-transparent border-b-2 border-dashed border-border hover:border-muted-foreground focus:border-primary focus:border-solid outline-none w-full py-1"
             value={campana.nombre}
-            disabled={yaEnviada}
             onChange={(e) => editar({ nombre: e.target.value })}
+            onBlur={renombrar}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+            placeholder="Por ejemplo: Navidad 25% — diciembre"
           />
           <p className="text-sm text-muted-foreground mt-1">
             {yaEnviada
-              ? 'Esta campaña ya se envió. Se puede consultar, pero no cambiar.'
-              : 'Nombre interno. No sale en el correo.'}
+              ? 'Ya se envió: el texto y la lista quedan como salieron. El nombre sí puedes cambiarlo.'
+              : 'Solo para ti. No sale en el correo.'}
           </p>
           {yaEnviada && (
             <Button size="sm" variant="secondary" className="mt-3"
