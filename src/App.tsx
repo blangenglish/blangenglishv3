@@ -39,6 +39,8 @@ import AdminSettings from '@/pages/admin/AdminSettings';
 import { loadSiteConfig } from '@/lib/siteConfig';
 import { applySavedTheme } from '@/lib/theme';
 import AdminSiteEditor from '@/pages/admin/AdminSiteEditor';
+import AdminEmails from '@/pages/admin/AdminEmails';
+import Baja from '@/pages/Baja';
 
 const queryClient = new QueryClient();
 
@@ -240,6 +242,7 @@ function AppRoutes() {
         <Route path={ADMIN_ROUTES.PRICING} element={<AdminPricing />} />
         <Route path={ADMIN_ROUTES.SETTINGS} element={<AdminSettings />} />
         <Route path={ADMIN_ROUTES.SITE_EDITOR} element={<AdminSiteEditor />} />
+        <Route path={ADMIN_ROUTES.EMAILS} element={<AdminEmails />} />
       </Routes>
     );
   }
@@ -278,6 +281,9 @@ function AppRoutes() {
         <Route path={ROUTE_PATHS.TERMS} element={<Terms {...sharedProps} />} />
         <Route path={ROUTE_PATHS.PRIVACY} element={<Privacy {...sharedProps} />} />
         <Route path={ROUTE_PATHS.RESET_PASSWORD} element={<ResetPassword />} />
+        {/* Baja de la lista de correo. Pública y sin Layout: se llega desde un
+            correo y lo único que hace falta es la confirmación. */}
+        <Route path="/baja" element={<Baja />} />
         <Route path={ROUTE_PATHS.ENGLISH_MODULE} element={<EnglishModule {...sharedProps} />} />
         <Route path={ROUTE_PATHS.PHONETICS} element={<Phonetics {...sharedProps} />} />
       </Routes>

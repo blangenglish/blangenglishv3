@@ -12,6 +12,7 @@ export const ADMIN_ROUTES = {
   ENGLISH_FOR_STUDENTS: '/adminblang/english-students',
   REVIEWS: '/adminblang/comentarios',
   MUNDO_REAL: '/adminblang/mundo-real',
+  EMAILS: '/adminblang/correos',
 } as const;
 
 export interface DBCourse {
