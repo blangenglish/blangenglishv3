@@ -15,13 +15,13 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Mail, Plus, Send, Eye, Loader2, Trash2, Users, ArrowLeft,
+  Mail, Plus, Send, Eye, Loader2, Trash2, Users, ArrowLeft, Copy,
   CheckCircle2, XCircle, MinusCircle, RefreshCw, FlaskConical,
 } from 'lucide-react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import {
-  listarCampanas, obtenerCampana, guardarCampana, borrarCampana,
+  listarCampanas, obtenerCampana, guardarCampana, borrarCampana, duplicarCampana,
   buscarCandidatos, previsualizar, enviarPrueba, enviarCampana, ESTADOS,
 } from '@/lib/campanas';
 
@@ -262,7 +262,24 @@ export default function AdminEmails() {
     } finally { setOcupado(false); }
   };
 
+  /** Copia una campaña en un borrador nuevo y lo abre para editarlo. */
+  const duplicar = async (id) => {
+    setOcupado(true);
+    try {
+      const copia = await duplicarCampana(id);
+      await abrir(copia.id);
+      aviso('ok', 'Copiada. Este es un borrador nuevo: nadie ha recibido nada.');
+    } catch (e) {
+      aviso('error', e.message);
+    } finally { setOcupado(false); }
+  };
+
   const yaEnviada = campana?.estado === 'enviado';
+  // Si una tanda quedó a medias, parte de la lista ya recibió el correo. El
+  // texto se congela para que nadie reciba una versión distinta; la lista de
+  // personas sí se puede seguir tocando, porque reciben lo mismo.
+  const aMedias = campana?.estado === 'enviando';
+  const textoFijo = yaEnviada || aMedias;
 
   /* ── Pintado ────────────────────────────────────────────────────── */
 
@@ -333,6 +350,12 @@ export default function AdminEmails() {
                   <Button size="sm" variant="secondary" onClick={() => abrir(c.id)} disabled={ocupado}>
                     {c.estado === 'enviado' ? 'Ver' : 'Editar'}
                   </Button>
+                  {/* La salida de una ya enviada: una enviada no se reescribe,
+                      así que repetir una oferta que funcionó es copiarla. */}
+                  <Button size="sm" variant="ghost" onClick={() => duplicar(c.id)} disabled={ocupado}
+                          title="Hacer una copia para editarla">
+                    <Copy className="w-4 h-4" />
+                  </Button>
                   <Button size="sm" variant="ghost" onClick={() => eliminar(c.id)} disabled={ocupado}
                           title="Borrar campaña">
                     <Trash2 className="w-4 h-4 text-red-600" />
@@ -368,6 +391,12 @@ export default function AdminEmails() {
               ? 'Esta campaña ya se envió. Se puede consultar, pero no cambiar.'
               : 'Nombre interno. No sale en el correo.'}
           </p>
+          {yaEnviada && (
+            <Button size="sm" variant="secondary" className="mt-3"
+                    onClick={() => duplicar(campana.id)} disabled={ocupado}>
+              <Copy className="w-3 h-3 mr-1" /> Hacer una copia para editarla
+            </Button>
+          )}
         </header>
 
         <Aviso />
@@ -497,19 +526,27 @@ export default function AdminEmails() {
               Escribe <code className="bg-muted px-1 rounded">{'{nombre}'}</code> donde
               quieras que aparezca el nombre de cada persona.
             </p>
+            {aMedias && (
+              <p className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+                Parte de la lista ya recibió este correo, así que el texto queda
+                fijo: si cambiara ahora, unos tendrían una oferta y otros otra.
+                Puedes seguir enviando a quien falta, o duplicarla para escribir
+                algo distinto.
+              </p>
+            )}
           </div>
 
           <Campo label="Asunto" ayuda="Lo primero que se lee en la bandeja."
-                 valor={campana.asunto} disabled={yaEnviada}
+                 valor={campana.asunto} disabled={textoFijo}
                  onChange={(v) => editar({ asunto: v })} />
 
           <Campo label="Línea de adelanto"
                  ayuda="El texto gris que Gmail enseña junto al asunto. Opcional."
-                 valor={campana.preencabezado} disabled={yaEnviada}
+                 valor={campana.preencabezado} disabled={textoFijo}
                  onChange={(v) => editar({ preencabezado: v })} />
 
           <Campo label="Título dentro del correo" valor={campana.contenido.titulo}
-                 disabled={yaEnviada} onChange={(v) => editarContenido({ titulo: v })} />
+                 disabled={textoFijo} onChange={(v) => editarContenido({ titulo: v })} />
 
           <div>
             <span className="text-xs font-semibold text-muted-foreground">Texto</span>
@@ -520,11 +557,11 @@ export default function AdminEmails() {
                     rows={3}
                     className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm resize-y"
                     value={p}
-                    disabled={yaEnviada}
+                    disabled={textoFijo}
                     onChange={(e) => editarParrafo(i, e.target.value)}
                     placeholder="Un párrafo del correo…"
                   />
-                  {!yaEnviada && (campana.contenido.parrafos ?? []).length > 1 && (
+                  {!textoFijo && (campana.contenido.parrafos ?? []).length > 1 && (
                     <Button size="sm" variant="ghost" title="Quitar párrafo"
                             onClick={() => editarContenido({
                               parrafos: campana.contenido.parrafos.filter((_, j) => j !== i),
@@ -535,7 +572,7 @@ export default function AdminEmails() {
                 </div>
               ))}
             </div>
-            {!yaEnviada && (
+            {!textoFijo && (
               <Button size="sm" variant="secondary" className="mt-2"
                       onClick={() => editarContenido({
                         parrafos: [...(campana.contenido.parrafos ?? []), ''],
@@ -547,17 +584,17 @@ export default function AdminEmails() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Campo label="Texto del botón" valor={campana.contenido.boton_texto}
-                   disabled={yaEnviada} onChange={(v) => editarContenido({ boton_texto: v })} />
+                   disabled={textoFijo} onChange={(v) => editarContenido({ boton_texto: v })} />
             <Campo label="Adónde lleva el botón"
                    ayuda="Una ruta del sitio (/ingles) o un enlace completo."
                    valor={campana.contenido.boton_url}
-                   disabled={yaEnviada} onChange={(v) => editarContenido({ boton_url: v })} />
+                   disabled={textoFijo} onChange={(v) => editarContenido({ boton_url: v })} />
           </div>
 
           <Campo label="Imagen de cabecera (opcional)"
                  ayuda="Enlace a una imagen. Se ve a lo ancho, debajo del logo."
                  valor={campana.contenido.imagen_url}
-                 disabled={yaEnviada} onChange={(v) => editarContenido({ imagen_url: v })} />
+                 disabled={textoFijo} onChange={(v) => editarContenido({ imagen_url: v })} />
 
           <div>
             <span className="text-xs font-semibold text-muted-foreground">Despedida</span>
@@ -565,7 +602,7 @@ export default function AdminEmails() {
               rows={2}
               className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-y"
               value={campana.contenido.despedida ?? ''}
-              disabled={yaEnviada}
+              disabled={textoFijo}
               onChange={(e) => editarContenido({ despedida: e.target.value })}
             />
           </div>

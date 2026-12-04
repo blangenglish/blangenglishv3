@@ -281,6 +281,19 @@ Deno.serve(async (req: Request) => {
         if (actual?.estado === 'enviado') {
           return json({ error: 'Esta campaña ya se envió y no se puede modificar. Duplícala para reutilizarla.' }, 409);
         }
+
+        // Si una tanda quedó a medias, el texto ya salió hacia parte de la
+        // lista y no puede cambiar: si no, la mitad de la gente recibiría una
+        // oferta y la otra mitad otra distinta, sin que quede constancia.
+        // Añadir destinatarios sí se permite: reciben lo mismo que los demás.
+        const { count: yaSalieron } = await db.from('email_envios')
+          .select('*', { count: 'exact', head: true })
+          .eq('campaign_id', c.id).eq('estado', 'enviado');
+        if ((yaSalieron ?? 0) > 0) {
+          delete fila.asunto;
+          delete fila.preencabezado;
+          delete fila.contenido;
+        }
         const { data, error } = await db.from('email_campaigns')
           .update(fila).eq('id', c.id).select().maybeSingle();
         if (error) return json({ error: error.message }, 400);
@@ -296,6 +309,28 @@ Deno.serve(async (req: Request) => {
       const { error } = await db.from('email_campaigns').delete().eq('id', cuerpo.id);
       if (error) return json({ error: error.message }, 400);
       return json({ ok: true });
+    }
+
+    // ── Duplicar: la salida para una campaña ya enviada ─────────────
+    // Una enviada no se reescribe, así que reutilizar una oferta que funcionó
+    // pasa por copiarla. Se copia el texto y la lista; el historial de envíos
+    // no, porque es de la original y aquí nadie ha recibido nada todavía.
+    if (accion === 'duplicar') {
+      const { data: orig, error: errO } = await db.from('email_campaigns')
+        .select('*').eq('id', cuerpo.id).maybeSingle();
+      if (errO || !orig) return json({ error: 'No se encontró la campaña' }, 404);
+
+      const { data, error } = await db.from('email_campaigns').insert({
+        nombre: `${String(orig.nombre ?? 'Campaña')} (copia)`.slice(0, 200),
+        asunto: orig.asunto,
+        preencabezado: orig.preencabezado,
+        contenido: orig.contenido ?? {},
+        audiencia: orig.audiencia ?? {},
+        destinatarios: orig.destinatarios ?? [],
+        estado: 'borrador',
+      }).select().maybeSingle();
+      if (error) return json({ error: error.message }, 400);
+      return json({ campana: data });
     }
 
     // ── Candidatos: a quién se le puede escribir ────────────────────
