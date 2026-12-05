@@ -48,20 +48,22 @@ const PASOS = [
     emoji: '🌍',
     titulo: { es: 'Elige tu idioma', en: 'Pick your language' },
     texto: {
-      es: 'Enseñamos inglés para hispanohablantes y español para extranjeros. Son dos programas aparte, cada uno con su página.',
-      en: 'We teach English for Spanish speakers and Spanish for foreigners. Two separate programs, each with its own page.',
+      es: 'Inglés para hispanohablantes o español para extranjeros. Son dos programas aparte.',
+      en: 'English for Spanish speakers or Spanish for foreigners. Two separate programs.',
     },
+    // Sin banderas a propósito: en Windows los emoji de bandera salen como
+    // dos letras sueltas («GB», «ES») y quedan feos.
     botones: [
-      { etiqueta: { es: '🇬🇧 Inglés', en: '🇬🇧 English' }, ruta: ROUTE_PATHS.ENGLISH_HUB },
-      { etiqueta: { es: '🇪🇸 Español', en: '🇪🇸 Spanish' }, ruta: ROUTE_PATHS.SPANISH },
+      { etiqueta: { es: 'Quiero inglés', en: 'I want English' }, ruta: ROUTE_PATHS.ENGLISH_HUB },
+      { etiqueta: { es: 'Quiero español', en: 'I want Spanish' }, ruta: ROUTE_PATHS.SPANISH },
     ],
   },
   {
     emoji: '🎯',
     titulo: { es: 'Mira en qué nivel estás', en: 'Find out your level' },
     texto: {
-      es: 'Un test gratis que no te pide registrarte. Al terminar sabes si vas por A1, A2, B1…',
-      en: 'A free test, no sign-up needed. At the end you know whether you are at A1, A2, B1…',
+      es: 'Test gratis y sin registrarte. Al terminar sabes si vas por A1, A2, B1…',
+      en: 'Free test, no sign-up. At the end you know if you are at A1, A2, B1…',
     },
     botones: [
       { etiqueta: { es: 'Hacer el test', en: 'Take the test' }, ruta: ROUTE_PATHS.LEVEL_TEST },
@@ -82,8 +84,8 @@ const PASOS = [
     emoji: '📚',
     titulo: { es: 'Así se estudia', en: 'How it works' },
     texto: {
-      es: 'Una unidad nueva cada semana, práctica con inteligencia artificial a la hora que quieras y clases en vivo con profe cuando las necesites.',
-      en: 'A new unit every week, AI practice whenever you like, and live classes with a teacher when you need them.',
+      es: 'Una unidad nueva cada semana, práctica con inteligencia artificial a cualquier hora y clases en vivo cuando las necesites.',
+      en: 'A new unit every week, AI practice at any hour, and live classes when you need them.',
     },
     botones: [],
   },
@@ -193,7 +195,7 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
               aria-modal="true"
               aria-labelledby="guia-titulo"
               className="fixed z-40 left-3 right-3 bottom-24 sm:left-auto sm:right-6 sm:w-[25rem]
-                         max-h-[72vh] overflow-y-auto overscroll-contain
+                         max-h-[76vh] overflow-y-auto overscroll-contain
                          rounded-3xl bg-card border border-border shadow-2xl outline-none"
               initial={{ opacity: 0, y: 16, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -201,7 +203,7 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
               transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             >
               {/* Cabecera */}
-              <div className="surface-brand px-5 py-5 sm:px-6 sm:py-6 relative">
+              <div className="surface-brand px-5 py-4 sm:px-6 sm:py-5 relative">
                 <button
                   onClick={() => setAbierta(false)}
                   className="absolute top-3 right-3 p-1.5 rounded-full text-white/80
@@ -222,32 +224,30 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
               </div>
 
               {/* Pasos */}
-              <ol className="px-5 sm:px-6 py-5 space-y-5">
+              <ol className="px-5 sm:px-6 py-4 space-y-4">
                 {PASOS.map((paso, i) => (
-                  <li key={i} className="flex gap-3.5">
-                    {/* Número y emoji. El número da la sensación de recorrido
-                        corto: se ve de un golpe que son cuatro y ya. */}
-                    <div className="shrink-0 flex flex-col items-center gap-1 pt-0.5">
-                      <span
-                        className="w-7 h-7 rounded-full bg-secondary text-accent-foreground
-                                   text-xs font-black flex items-center justify-center"
-                        aria-hidden="true"
-                      >
-                        {i + 1}
-                      </span>
-                      <span className="text-lg leading-none" aria-hidden="true">{paso.emoji}</span>
-                    </div>
+                  <li key={i} className="flex gap-3">
+                    {/* El emoji dentro del círculo, no debajo de un número:
+                        ahorra una línea por paso y el panel entra entero en
+                        pantallas normales sin tener que rodarlo. */}
+                    <span
+                      className="shrink-0 w-9 h-9 rounded-full bg-secondary
+                                 flex items-center justify-center text-lg leading-none"
+                      aria-hidden="true"
+                    >
+                      {paso.emoji}
+                    </span>
 
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-[15px] text-foreground leading-snug">
+                      <p className="font-bold text-[15px] text-foreground leading-snug pt-1.5">
                         {tx(paso.titulo, lang)}
                       </p>
-                      <p className="text-sm text-muted-foreground leading-relaxed mt-1">
+                      <p className="text-sm text-muted-foreground leading-snug mt-1">
                         {tx(paso.texto, lang)}
                       </p>
 
                       {paso.botones.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mt-3">
+                        <div className="flex flex-wrap gap-2 mt-2.5">
                           {paso.botones.map((b, j) => (
                             <Button
                               key={j}
@@ -269,11 +269,11 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
 
               {/* Pie: la salida para quien sigue con dudas. Va al final a
                   propósito, para que primero intente los cuatro pasos. */}
-              <div className="border-t border-border bg-muted/40 px-5 sm:px-6 py-4">
+              <div className="border-t border-border bg-muted/40 px-5 sm:px-6 py-3.5">
                 <p className="text-sm font-semibold text-foreground">
                   {lang === 'en' ? 'Still not sure?' : '¿Te quedó alguna duda?'}
                 </p>
-                <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                <div className="flex flex-wrap items-center gap-2 mt-2">
                   <Button
                     size="sm"
                     className="rounded-full gap-1.5 h-8 px-3.5 text-xs font-semibold
