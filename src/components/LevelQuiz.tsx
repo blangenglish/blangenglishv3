@@ -1,7 +1,19 @@
 // @ts-nocheck
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { X, Volume2, ChevronRight, RotateCcw, Sparkles } from 'lucide-react';
+import { X, Volume2, ChevronRight, RotateCcw, Sparkles, MessageCircle, ArrowRight } from 'lucide-react';
+import { openWhatsApp } from '@/lib/whatsapp';
+import { ROUTE_PATHS } from '@/lib/index';
+
+/**
+ * El mensaje que se le escribe al estudiante para que solo tenga que darle a
+ * enviar. Lleva el nivel dentro: así, al otro lado, la conversación empieza
+ * sabiendo ya de qué se habla.
+ */
+const mensajeWhatsApp = (nivel: string) =>
+  `¡Hola BLANG English! Saqué ${nivel} en la prueba de nivel. `
+  + 'Estoy interesado en aprender más, ¿pueden darme información sobre los planes?';
 
 // ─── Reading passage (shown for Q17–Q20) ─────────────────────────────────────
 const READING_PASSAGE =
@@ -298,6 +310,7 @@ export default function LevelQuiz({ open, onClose, onRegister }: LevelQuizProps)
   const [answered, setAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [played, setPlayed] = useState(false); // whether audio has been played
+  const navigate = useNavigate();
 
   const q = QUESTIONS[current];
   const total = QUESTIONS.length;
@@ -399,14 +412,36 @@ export default function LevelQuiz({ open, onClose, onRegister }: LevelQuizProps)
               ))}
             </div>
 
-            {/* CTAs */}
+            {/* CTAs
+                Primero WhatsApp: quien acaba de ver su nivel es el momento en
+                que más ganas tiene de preguntar, y una conversación vale más
+                que un registro frío. El mensaje va escrito y con el nivel
+                dentro, así que solo tiene que darle a enviar. */}
             <div className="space-y-2.5 pt-1">
               <Button
-                className="w-full rounded-2xl py-5 font-bold text-base bg-primary hover:bg-primary/90 gap-2"
+                className="w-full rounded-2xl py-5 font-bold text-base bg-[#25D366] hover:bg-[#25D366]/90 text-white transition-colors gap-2"
+                onClick={() => openWhatsApp(mensajeWhatsApp(level))}
+              >
+                <MessageCircle className="h-5 w-5" />
+                Pedir información por WhatsApp
+              </Button>
+
+              <Button
+                variant="outline"
+                className="w-full rounded-2xl py-5 font-bold text-base border-2 gap-2"
+                onClick={() => { onClose(); navigate(ROUTE_PATHS.ENGLISH_HUB); }}
+              >
+                Ver planes <ArrowRight className="h-4 w-4" />
+              </Button>
+
+              <Button
+                variant="secondary"
+                className="w-full rounded-2xl py-5 font-bold text-base gap-2"
                 onClick={() => { onClose(); onRegister(); }}
               >
                 🎉 Registrarse gratis y empezar
               </Button>
+
               <button
                 onClick={handleRestart}
                 className="w-full flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
