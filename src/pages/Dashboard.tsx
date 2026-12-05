@@ -1279,6 +1279,9 @@ useEffect(() => {
         full_name: profileForm.name || userName || 'Estudiante',
         rating: reviewRating,
         comment: reviewComment.trim(),
+        // Nace sin publicar: la reseña pasa por el panel antes de salir en la
+        // web. La base lo impone igual, aquí solo se deja dicho.
+        is_published: false,
       });
       if (!error) {
         setExistingReview({ rating: reviewRating, comment: reviewComment.trim() });
@@ -2099,6 +2102,10 @@ useEffect(() => {
                         </p>
                         <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                           <Check className="w-3.5 h-3.5 text-green-500" /> Tu reseña ya fue enviada. ¡Gracias!
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          La revisamos antes de publicarla en la web, así que puede
+                          tardar un poco en aparecer.
                         </p>
                       </div>
                     ) : (
