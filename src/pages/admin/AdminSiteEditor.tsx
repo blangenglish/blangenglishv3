@@ -59,16 +59,22 @@ const FIELDS = {
     { key: 'limit', label: 'Cuántas reseñas mostrar', type: 'number' },
   ],
   nieve: [],
+  guia: [
+    { key: 'title',    label: 'Título de la tarjeta',    type: 'i18n' },
+    { key: 'subtitle', label: 'Subtítulo',               type: 'i18n' },
+    { key: 'nudge',    label: 'Texto del globito',       type: 'i18n' },
+  ],
   topbar:         [{ key: 'messages', label: 'Mensajes de la cinta', type: 'messages' }],
   topbar_navidad: [{ key: 'messages', label: 'Mensajes de la cinta', type: 'messages' }],
 };
 
 /** Secciones sin apariencia propia: no tiene sentido ofrecerles fondo ni altura. */
-const SIN_ESTILO = new Set(['nieve', 'topbar', 'topbar_navidad']);
+const SIN_ESTILO = new Set(['nieve', 'guia', 'topbar', 'topbar_navidad']);
 
 /** Nota de ayuda para las secciones que no son texto corriente. */
 const NOTAS = {
   nieve: 'Copos cayendo sobre la parte alta de la web. No lleva texto: se enciende, se apaga y se programa con las fechas de abajo.',
+  guia: 'El botón «?» de abajo a la derecha del inicio. Al pulsarlo abre una tarjeta con cuatro pasos para quien llega por primera vez. Los pasos están en el código porque describen cómo está montada la web; aquí se cambian el título, el subtítulo y el aviso que asoma en la primera visita.',
   banner: 'Franja ancha para anuncios. Con el fondo «Festivo» y las fechas puestas, es la franja navideña.',
   topbar_navidad: 'Mientras esta versión esté dentro de sus fechas, sustituye a la cinta de siempre. Fuera de fechas vuelve la otra sola.',
   topbar: 'Se ve en todas las páginas. Ojo: el primer mensaje es el del descuento del primer mes y se oculta solo en la página de español, así que conviene que siga siendo el primero.',

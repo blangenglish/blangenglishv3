@@ -57,12 +57,15 @@ export default function Home({ onOpenAuth, isLoggedIn }: HomeProps) {
         const entry = HOME_REGISTRY[s.section_key as keyof typeof HOME_REGISTRY];
         if (!entry) return null; // sección en BD que el código aún no conoce
         const { Component } = entry;
+        // onOpenAuth solo lo usa la guía de primera vez, para su botón de
+        // registro. Las demás secciones lo reciben y lo ignoran.
         return (
           <Component
             key={s.section_key}
             content={s.content}
             style={s.style}
             lang={lang}
+            onOpenAuth={onOpenAuth}
           />
         );
       })}

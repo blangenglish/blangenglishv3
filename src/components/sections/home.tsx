@@ -15,6 +15,7 @@ import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import StudentReviews from '@/components/StudentReviews';
+import GuiaPrimeraVez, { GUIA_DEFAULT_CONTENT } from '@/components/GuiaPrimeraVez';
 import {
   tx, bgClass, padClass, esFondoOscuro, withDefaults,
   NAVIDAD_DESDE, NAVIDAD_HASTA,
@@ -262,6 +263,16 @@ export function HomeNieve() {
   return <div className="decor-nieve decor-nieve--pagina" aria-hidden="true" />;
 }
 
+/* ── GUÍA DE PRIMERA VEZ ──────────────────────────────────────────────── */
+/**
+ * Como la nieve, es una sección que no ocupa sitio en la página: pinta el
+ * botón «?» flotante. Está aquí para poder apagarla desde el panel sin tocar
+ * código, y para que el título se edite igual que cualquier otro texto.
+ */
+export function HomeGuia({ content, lang, onOpenAuth }: SectionProps & { onOpenAuth?: (m: string) => void }) {
+  return <GuiaPrimeraVez content={content} lang={lang} onOpenAuth={onOpenAuth} />;
+}
+
 /* ── RESEÑAS ──────────────────────────────────────────────────────────── */
 export function HomeReviews({ content }: SectionProps) {
   const limit = Number(content?.limit) || 6;
@@ -320,6 +331,7 @@ export const HOME_DEFAULT_CONTENT = {
   },
   nieve: {},
   reviews: { limit: 6 },
+  guia: GUIA_DEFAULT_CONTENT,
 } as const;
 
 /** Qué componente pinta cada sección, y cómo se llama en el panel. */
@@ -330,6 +342,7 @@ export const HOME_REGISTRY = {
   programs: { Component: HomePrograms, label: 'Tarjetas de programa' },
   reviews:  { Component: HomeReviews,  label: 'Reseñas de alumnos' },
   nieve:    { Component: HomeNieve,    label: 'Nieve navideña' },
+  guia:     { Component: HomeGuia,     label: 'Guía de primera vez (botón ?)' },
 } as const;
 
 export type HomeSectionKey = keyof typeof HOME_REGISTRY;
@@ -344,4 +357,5 @@ export const HOME_DEFAULTS: PageSection[] = [
   { page_key: 'home', section_key: 'reviews',  sort_order: 5, is_visible: true, content: HOME_DEFAULT_CONTENT.reviews,  style: { bg: 'none',  pad: 'md' } },
   { page_key: 'home', section_key: 'nieve',    sort_order: 6, is_visible: true, content: HOME_DEFAULT_CONTENT.nieve,    style: { bg: 'none',  pad: 'sm' },
     visible_from: NAVIDAD_DESDE, visible_until: NAVIDAD_HASTA },
+  { page_key: 'home', section_key: 'guia',     sort_order: 7, is_visible: true, content: HOME_DEFAULT_CONTENT.guia,     style: { bg: 'none',  pad: 'sm' } },
 ];
