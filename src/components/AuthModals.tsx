@@ -581,6 +581,10 @@ export function AuthModals({ open, onClose, onLogin }: AuthModalsProps) {
                       después desde el panel admin si hace falta). */}
                   <div className="space-y-1.5">
                     <Label className="text-sm font-medium">¿Qué quieres aprender? 🎯</Label>
+                    {/* Sin banderas: en Windows los emoji de bandera no
+                        existen y el navegador los pinta como dos letras
+                        sueltas, así que aquí se leía «us Inglés» y
+                        «co Español para extranjeros». */}
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -591,7 +595,7 @@ export function AuthModals({ open, onClose, onLogin }: AuthModalsProps) {
                             : 'border-border/50 text-muted-foreground hover:border-primary/40 hover:text-foreground'
                         }`}
                       >
-                        🇺🇸 Inglés
+                        Inglés
                       </button>
                       <button
                         type="button"
@@ -602,7 +606,7 @@ export function AuthModals({ open, onClose, onLogin }: AuthModalsProps) {
                             : 'border-border/50 text-muted-foreground hover:border-primary/40 hover:text-foreground'
                         }`}
                       >
-                        🇨🇴 Español para extranjeros
+                        Español para extranjeros
                       </button>
                     </div>
                   </div>
