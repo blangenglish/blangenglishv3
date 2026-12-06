@@ -1875,7 +1875,7 @@ useEffect(() => {
                       son dos programas distintos aunque compartan el panel admin. El
                       contenido real de cada parte llega en una parte futura. */}
                   <div className="mb-6">
-                    <h1 className="text-2xl md:text-3xl font-extrabold mb-1">Mis módulos de Español 🇪🇸</h1>
+                    <h1 className="text-2xl md:text-3xl font-extrabold mb-1">Mis módulos de Español</h1>
                     <p className="text-muted-foreground text-sm">
                       {isProfileActive
                         ? 'Abre un nivel para ver sus unidades. Cada unidad tiene 7 partes.'
@@ -2807,7 +2807,7 @@ useEffect(() => {
                     return (
                       <div className="rounded-2xl border-2 border-violet-200 bg-gradient-to-br from-violet-50 to-purple-50 overflow-hidden">
                         <div className="bg-violet-600 px-5 py-3 flex items-center justify-between gap-3">
-                          <p className="text-white font-bold text-sm">🇨🇴 Plan de Español</p>
+                          <p className="text-white font-bold text-sm">Plan de Español</p>
                           <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${estado.cls}`}>{estado.label}</span>
                         </div>
                         <div className="px-5 py-4 space-y-3">

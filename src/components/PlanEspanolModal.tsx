@@ -215,7 +215,7 @@ export function PlanEspanolModal({
             <X className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-3 pr-12">
-            <span className="text-3xl">🇪🇸</span>
+            <span className="shrink-0 w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white font-black text-sm tracking-tight" aria-hidden="true">ES</span>
             <div>
               <h3 className="font-extrabold text-lg leading-tight">{t.title}</h3>
               <p className="text-white/80 text-xs mt-0.5">{t.subtitle}</p>

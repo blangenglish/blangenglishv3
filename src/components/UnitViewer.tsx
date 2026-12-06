@@ -284,7 +284,7 @@ function ReadingMaterial({ html }) {
             <div className="flex-1 min-w-0 space-y-1.5">
               {/* Original */}
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider leading-none">
-                🇺🇸 Original
+                Original
               </p>
               <p className="text-xs italic text-foreground/80 leading-snug">
                 "{originalSnippet}"
@@ -298,7 +298,7 @@ function ReadingMaterial({ html }) {
               ) : tooltip.translated ? (
                 <>
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider leading-none pt-0.5">
-                    🇨🇴 Traducción
+                    Traducción
                   </p>
                   <p className="text-xs font-semibold text-primary leading-snug">
                     "{tooltip.translated}"

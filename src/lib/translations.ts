@@ -66,7 +66,7 @@ export const translations = {
     // Página intermedia de Inglés (/ingles): muestra los 3 módulos por edad.
     // Cada módulo tiene su propia página, así que su enlace se puede compartir.
     englishHub: {
-      badge: '🇬🇧 Inglés para hispanohablantes',
+      badge: 'Inglés para hispanohablantes',
       title: 'Elige tu módulo',
       subtitle: 'Cada módulo tiene su propia metodología, contenidos y ritmo. Entra en el que te corresponde para ver el programa completo.',
       cta: 'Ver el módulo',
@@ -245,15 +245,15 @@ export const translations = {
       niveles: {
         title: '5 cursos, del A1 al C1',
         subtitle: 'Empieza desde donde estás y avanza a tu ritmo. Cada curso aplica la misma metodología intuitiva.',
-        esBadge: '🇪🇸 A1 y A2 — Español como apoyo',
-        enBadge: '🇺🇸 B1 a C1 — 100% en inglés',
+        esBadge: 'A1 y A2 — Español como apoyo',
+        enBadge: 'B1 a C1 — 100% en inglés',
         unidadesSuffix: 'unidades',
         levels: [
-          { title: 'Desde Cero', desc: 'Saludos, números, colores, familia y primeras frases.', lang: '🇪🇸 Explicaciones en español' },
-          { title: 'Elemental', desc: 'Frases completas, presente y pasado simple.', lang: '🇪🇸 Explicaciones en español' },
-          { title: 'Intermedio', desc: 'Conversaciones fluidas sobre el mundo y viajes.', lang: '🇺🇸 100% en inglés' },
-          { title: 'Interm. Avanzado', desc: 'Phrasal verbs, modismos y expresión avanzada.', lang: '🇺🇸 100% en inglés' },
-          { title: 'Avanzado', desc: 'Debates, textos académicos y fluidez total.', lang: '🇺🇸 100% en inglés' },
+          { title: 'Desde Cero', desc: 'Saludos, números, colores, familia y primeras frases.', lang: 'Explicaciones en español' },
+          { title: 'Elemental', desc: 'Frases completas, presente y pasado simple.', lang: 'Explicaciones en español' },
+          { title: 'Intermedio', desc: 'Conversaciones fluidas sobre el mundo y viajes.', lang: '100% en inglés' },
+          { title: 'Interm. Avanzado', desc: 'Phrasal verbs, modismos y expresión avanzada.', lang: '100% en inglés' },
+          { title: 'Avanzado', desc: 'Debates, textos académicos y fluidez total.', lang: '100% en inglés' },
         ],
       },
       englishForYou: {
@@ -312,7 +312,7 @@ export const translations = {
     },
     spanish: {
       header: {
-        badge: '🇪🇸 Español para extranjeros',
+        badge: 'Español para extranjeros',
         subtitle: 'Metodología de inmersión: primero desarrollas comprensión (lectura y escucha), luego producción (habla y escritura).',
       },
       armaTuPlan: {
@@ -376,7 +376,7 @@ export const translations = {
         desc: 'Estamos definiendo la escala de niveles del curso de Español para Extranjeros. En cuanto estén listos, los vas a ver acá con el mismo formato de tarjetas que usamos para inglés.',
       },
       ctaFinal: {
-        emoji: '🇪🇸',
+        emoji: '💬',
         title: '¿Tienes preguntas?',
         subtitle: 'Escríbenos por WhatsApp y te contamos todo sobre el curso de Español para Extranjeros.',
         cta: '📩 Escríbenos por WhatsApp',
@@ -641,7 +641,7 @@ export const translations = {
       },
     },
     englishHub: {
-      badge: '🇬🇧 English for Spanish Speakers',
+      badge: 'English for Spanish Speakers',
       title: 'Choose your module',
       subtitle: 'Each module has its own method, content and pace. Open the one that fits you to see the full programme.',
       cta: 'View module',
@@ -809,15 +809,15 @@ export const translations = {
       niveles: {
         title: '5 courses, from A1 to C1',
         subtitle: 'Start from where you are and move at your own pace. Every course follows the same intuitive method.',
-        esBadge: '🇪🇸 A1 and A2 — Spanish as support',
-        enBadge: '🇺🇸 B1 to C1 — 100% in English',
+        esBadge: 'A1 and A2 — Spanish as support',
+        enBadge: 'B1 to C1 — 100% in English',
         unidadesSuffix: 'units',
         levels: [
-          { title: 'From Scratch', desc: 'Greetings, numbers, colors, family, and first phrases.', lang: '🇪🇸 Explanations in Spanish' },
-          { title: 'Elementary', desc: 'Full sentences, simple present and past.', lang: '🇪🇸 Explanations in Spanish' },
-          { title: 'Intermediate', desc: 'Fluent conversations about the world and travel.', lang: '🇺🇸 100% in English' },
-          { title: 'Upper Intermediate', desc: 'Phrasal verbs, idioms, and advanced expression.', lang: '🇺🇸 100% in English' },
-          { title: 'Advanced', desc: 'Debates, academic texts, and full fluency.', lang: '🇺🇸 100% in English' },
+          { title: 'From Scratch', desc: 'Greetings, numbers, colors, family, and first phrases.', lang: 'Explanations in Spanish' },
+          { title: 'Elementary', desc: 'Full sentences, simple present and past.', lang: 'Explanations in Spanish' },
+          { title: 'Intermediate', desc: 'Fluent conversations about the world and travel.', lang: '100% in English' },
+          { title: 'Upper Intermediate', desc: 'Phrasal verbs, idioms, and advanced expression.', lang: '100% in English' },
+          { title: 'Advanced', desc: 'Debates, academic texts, and full fluency.', lang: '100% in English' },
         ],
       },
       englishForYou: {
@@ -876,7 +876,7 @@ export const translations = {
     },
     spanish: {
       header: {
-        badge: '🇪🇸 Spanish for Foreigners',
+        badge: 'Spanish for Foreigners',
         subtitle: 'Immersion method: you first develop comprehension (reading and listening), then production (speaking and writing).',
       },
       armaTuPlan: {
@@ -940,7 +940,7 @@ export const translations = {
         desc: "We're finalizing the level scale for the Spanish for Foreigners course. As soon as they're ready, you'll see them here in the same card format we use for English.",
       },
       ctaFinal: {
-        emoji: '🇪🇸',
+        emoji: '💬',
         title: 'Have questions?',
         subtitle: "Message us on WhatsApp and we'll tell you everything about the Spanish for Foreigners course.",
         cta: '📩 Message us on WhatsApp',

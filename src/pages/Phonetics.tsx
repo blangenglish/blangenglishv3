@@ -1177,7 +1177,7 @@ export default function Phonetics({ isLoggedIn, onOpenAuth, onLogout, userName }
                 {/* ── Spanish comparison ── */}
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
                   <div className="flex items-start gap-3">
-                    <span className="text-2xl shrink-0">🇪🇸</span>
+                    <span className="text-2xl shrink-0" aria-hidden="true">🗣️</span>
                     <div>
                       <p className="font-semibold text-amber-900 text-sm mb-1">Comparación con el español</p>
                       <p className="text-amber-800 text-sm leading-relaxed">{sound.spanishNote}</p>

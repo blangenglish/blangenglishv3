@@ -1433,7 +1433,7 @@ export default function AdminStudents() {
                         </span>
                       )}
                       <span className="px-2.5 py-1 rounded-full font-bold bg-violet-100 text-violet-700">
-                        {student.program === 'spanish' ? '🇨🇴 Español' : '🇺🇸 Inglés'}
+                        {student.program === 'spanish' ? 'Español' : 'Inglés'}
                       </span>
                       {student.live_class_config && (
                         <span className="text-muted-foreground">
@@ -1813,8 +1813,8 @@ export default function AdminStudents() {
                                     <Label className="text-xs font-semibold text-muted-foreground mb-2 block">🌐 Programa</Label>
                                     <div className="grid grid-cols-2 gap-2">
                                       {([
-                                        { id: 'english', label: '🇬🇧 Inglés' },
-                                        { id: 'spanish', label: '🇪🇸 Español' },
+                                        { id: 'english', label: 'Inglés' },
+                                        { id: 'spanish', label: 'Español' },
                                       ] as const).map(p => (
                                         <button
                                           key={p.id}
