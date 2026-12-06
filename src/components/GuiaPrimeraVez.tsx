@@ -95,8 +95,8 @@ const PASOS = [
     emoji: '💳',
     titulo: { es: 'Cuánto cuesta y cómo se paga', en: 'Price and payment' },
     texto: {
-      es: `Crear la cuenta es gratis. Desde tu panel pides una de dos cosas: 7 días de prueba gratis o el plan mensual, que vale ${formatCOP(MENSUAL.cop)} COP (unos ${MENSUAL.usd} USD) con 25% de descuento el primer mes. En los dos casos revisamos la solicitud, te decimos cómo seguir y te abrimos el acceso en máximo 24 horas hábiles. Sin contrato: cancelas cuando quieras.`,
-      en: `Creating the account is free. From your dashboard you ask for one of two things: a 7-day free trial, or the monthly plan at ${formatCOP(MENSUAL.cop)} COP (about ${MENSUAL.usd} USD), 25% off the first month. Either way we review the request, tell you how to carry on, and open your access within 24 business hours. No contract: cancel whenever you like.`,
+      es: `Crear la cuenta es gratis. Desde tu panel pides una de dos cosas: 7 días de prueba gratis o el plan mensual, que vale ${formatCOP(MENSUAL.cop)} COP (unos ${MENSUAL.usd} USD) con 25% de descuento el primer mes. En los dos casos revisamos la solicitud, te decimos cómo seguir y te abrimos el acceso en máximo 48 horas hábiles. Sin contrato: cancelas cuando quieras.`,
+      en: `Creating the account is free. From your dashboard you ask for one of two things: a 7-day free trial, or the monthly plan at ${formatCOP(MENSUAL.cop)} COP (about ${MENSUAL.usd} USD), 25% off the first month. Either way we review the request, tell you how to carry on, and open your access within 48 business hours. No contract: cancel whenever you like.`,
     },
     botones: [
       { etiqueta: { es: 'Crear mi cuenta', en: 'Create my account' }, accion: 'registro' },
