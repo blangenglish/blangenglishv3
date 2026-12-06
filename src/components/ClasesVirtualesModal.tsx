@@ -407,7 +407,7 @@ export function ClasesVirtualesModal({
                 </div>
               </div>
 
-              {/* Nota de activación — mismo estándar de 24 h hábiles del resto del sitio */}
+              {/* Nota de activación — mismo estándar de 48 h hábiles del resto del sitio */}
               <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 mb-4">
                 <p className="text-xs text-amber-800 font-semibold">{t.success.activacionNota}</p>
               </div>

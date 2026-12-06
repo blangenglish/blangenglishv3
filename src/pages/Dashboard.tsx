@@ -1890,7 +1890,7 @@ useEffect(() => {
                         <div className="flex-1">
                           <p className="font-extrabold text-violet-900">Tu cuenta aún no ha sido activada</p>
                           <p className="text-sm text-violet-800 mt-1">Te contactaremos pronto por WhatsApp para confirmar tu pago y activar tu acceso. Este proceso es manual, no automático.</p>
-                          <p className="text-xs text-violet-700 mt-2 font-semibold">⏱ Activación en máx. 24 h hábiles tras confirmar el pago.</p>
+                          <p className="text-xs text-violet-700 mt-2 font-semibold">⏱ Activación en máx. 48 h hábiles tras confirmar el pago.</p>
                         </div>
                       </div>
                     </div>
@@ -2244,7 +2244,7 @@ useEffect(() => {
                           <p className="text-sm text-amber-800 mt-1">
                             Recibimos tu solicitud. Te contactaremos pronto por WhatsApp para confirmar tu pago y activar tu acceso.
                           </p>
-                          <p className="text-xs text-amber-700 mt-2 font-semibold">⏱ Activación en máx. 24 h hábiles tras confirmar el pago.</p>
+                          <p className="text-xs text-amber-700 mt-2 font-semibold">⏱ Activación en máx. 48 h hábiles tras confirmar el pago.</p>
                         </div>
                       </div>
                     </div>
@@ -2283,7 +2283,7 @@ useEffect(() => {
                         <div className="flex-1">
                           <p className="font-extrabold text-amber-800">⏳ Pago pendiente de aprobación</p>
                           <p className="text-sm text-amber-700 mt-1">
-                            Seleccionaste <strong>{subscription.payment_method === 'pse' ? 'PSE' : 'PayPal'}</strong>. Los cursos se habilitarán una vez que el administrador confirme tu pago (1–24h hábiles).
+                            Seleccionaste <strong>{subscription.payment_method === 'pse' ? 'PSE' : 'PayPal'}</strong>. Los cursos se habilitarán una vez que el administrador confirme tu pago (1–48h hábiles).
                           </p>
                           <Button
                             size="sm"
