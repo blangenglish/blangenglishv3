@@ -242,7 +242,11 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
                       <p className="font-bold text-[15px] text-foreground leading-snug pt-1.5">
                         {tx(paso.titulo, lang)}
                       </p>
-                      <p className="text-sm text-muted-foreground leading-snug mt-1">
+                      {/* foreground/75 y no muted-foreground: el gris de la
+                          marca (#9CA3AF) se queda en 2,5:1 sobre blanco, por
+                          debajo del mínimo legible. Esta tarjeta está para
+                          leerse, así que aquí el texto va más oscuro. */}
+                      <p className="text-sm text-foreground/75 leading-snug mt-1">
                         {tx(paso.texto, lang)}
                       </p>
 
