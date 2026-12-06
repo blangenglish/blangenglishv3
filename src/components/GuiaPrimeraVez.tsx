@@ -11,9 +11,10 @@
  * 1. **No se abre solo.** Un modal al entrar es justo lo que hace que la gente
  *    cierre sin leer. En la primera visita aparece un globito discreto al lado
  *    del botón y nada más; el visitante decide.
- * 2. **Cinco bloques y se acaba.** Cada uno cuenta qué contiene una parte de
- *    la web y lleva su botón para irse ya allí, que es lo que de verdad
- *    resuelve la duda. Nada de rellenos de marca.
+ * 2. **Cinco bloques plegados.** Cada uno cuenta qué contiene una parte de la
+ *    web y lleva su botón para irse ya allí. Plegados caben los cinco títulos
+ *    en pantalla —que ya son el mapa del sitio— y el visitante abre solo el
+ *    que le interesa, en vez de tragarse mil pixeles de texto seguidos.
  * 3. **Los bloques viven en el código**, no en la base. Describen cómo está
  *    montado el sitio y cuánto cuesta; si eso cambia, cambia con el código, y
  *    los precios salen de `precios.ts` para no quedarse viejos. Lo que sí se
@@ -22,7 +23,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { X, ChevronRight, MessageCircle } from 'lucide-react';
+import { X, ChevronRight, ChevronDown, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ROUTE_PATHS } from '@/lib/index';
 import { tx, withDefaults } from '@/lib/pageSections';
@@ -127,6 +128,8 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
 
   const [abierta, setAbierta] = useState(false);
   const [globito, setGlobito] = useState(false);
+  /** Qué bloque está desplegado; -1 es «ninguno». */
+  const [activo, setActivo] = useState(0);
   const panelRef = useRef(null);
 
   const marcarVista = () => {
@@ -161,6 +164,7 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
 
   const abrir = () => {
     setGlobito(false);
+    setActivo(0);   // siempre se vuelve a abrir igual que la primera vez
     setAbierta(true);
     marcarVista();
   };
@@ -216,7 +220,7 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
               aria-modal="true"
               aria-labelledby="guia-titulo"
               className="fixed z-40 left-3 right-3 bottom-24 sm:left-auto sm:right-6 sm:w-[27rem]
-                         max-h-[80vh] overflow-y-auto overscroll-contain
+                         max-h-[76vh] overflow-y-auto overscroll-contain
                          rounded-3xl bg-card border border-border shadow-2xl outline-none"
               initial={{ opacity: 0, y: 16, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -244,50 +248,76 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
                 )}
               </div>
 
-              {/* Pasos */}
-              <ol className="px-5 sm:px-6 py-4 space-y-4">
+              {/* Bloques plegables.
+                  Todo abierto a la vez eran mil pixeles de texto: había que
+                  rodar sin saber cuánto faltaba. Plegado, los cinco títulos
+                  caben de un vistazo —que ya son el mapa de la web— y cada
+                  uno se abre solo si interesa. El primero viene abierto para
+                  que se entienda que se despliegan. */}
+              <ol className="px-5 sm:px-6 py-1">
                 {PASOS.map((paso, i) => (
-                  <li key={i} className="flex gap-3">
-                    {/* El emoji dentro del círculo, no debajo de un número:
-                        ahorra una línea por paso y el panel entra entero en
-                        pantallas normales sin tener que rodarlo. */}
-                    <span
-                      className="shrink-0 w-9 h-9 rounded-full bg-secondary
-                                 flex items-center justify-center text-lg leading-none"
-                      aria-hidden="true"
+                  <li key={i} className="border-b border-border/70 last:border-0">
+                    <button
+                      onClick={() => setActivo(activo === i ? -1 : i)}
+                      aria-expanded={activo === i}
+                      className="w-full flex items-center gap-3 py-3 text-left group"
                     >
-                      {paso.emoji}
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold text-[15px] text-foreground leading-snug pt-1.5">
+                      <span
+                        className="shrink-0 w-9 h-9 rounded-full bg-secondary
+                                   flex items-center justify-center text-lg leading-none"
+                        aria-hidden="true"
+                      >
+                        {paso.emoji}
+                      </span>
+                      <span className="flex-1 min-w-0 font-bold text-[15px] text-foreground leading-snug">
                         {tx(paso.titulo, lang)}
-                      </p>
-                      {/* foreground/75 y no muted-foreground: el gris de la
-                          marca (#9CA3AF) se queda en 2,5:1 sobre blanco, por
-                          debajo del mínimo legible. Esta tarjeta está para
-                          leerse, así que aquí el texto va más oscuro. */}
-                      <p className="text-sm text-foreground/75 leading-snug mt-1">
-                        {tx(paso.texto, lang)}
-                      </p>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform
+                                    ${activo === i ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
 
-                      {paso.botones.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mt-2.5">
-                          {paso.botones.map((b, j) => (
-                            <Button
-                              key={j}
-                              size="sm"
-                              variant={j === 0 ? 'default' : 'outline'}
-                              className="rounded-full gap-1 h-8 px-3.5 text-xs font-semibold"
-                              onClick={() => ejecutar(b)}
-                            >
-                              {tx(b.etiqueta, lang)}
-                              <ChevronRight className="w-3.5 h-3.5" />
-                            </Button>
-                          ))}
-                        </div>
+                    <AnimatePresence initial={false}>
+                      {activo === i && (
+                        <motion.div
+                          key="cuerpo"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: 'easeOut' }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pl-12 pr-1 pb-4">
+                            {/* foreground/75 y no muted-foreground: el gris de
+                                la marca (#9CA3AF) se queda en 2,5:1 sobre
+                                blanco, por debajo del mínimo legible. Esta
+                                tarjeta está para leerse. */}
+                            <p className="text-sm text-foreground/75 leading-snug">
+                              {tx(paso.texto, lang)}
+                            </p>
+
+                            {paso.botones.length > 0 && (
+                              <div className="flex flex-wrap gap-2 mt-3">
+                                {paso.botones.map((b, j) => (
+                                  <Button
+                                    key={j}
+                                    size="sm"
+                                    variant={j === 0 ? 'default' : 'outline'}
+                                    className="rounded-full gap-1 h-8 px-3.5 text-xs font-semibold"
+                                    onClick={() => ejecutar(b)}
+                                  >
+                                    {tx(b.etiqueta, lang)}
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                  </Button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
                       )}
-                    </div>
+                    </AnimatePresence>
                   </li>
                 ))}
               </ol>
