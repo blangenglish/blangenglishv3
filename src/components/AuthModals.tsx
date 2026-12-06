@@ -419,7 +419,7 @@ export function AuthModals({ open, onClose, onLogin }: AuthModalsProps) {
                     <p className="text-muted-foreground text-sm">
                       {isLogin
                         ? (isAdminTab ? 'Acceso exclusivo para administradores' : 'Ingresa a tu cuenta para seguir aprendiendo')
-                        : (regStep === 1 ? '7 días completamente gratis' : 'Paso 2 de 2 — Información personal (opcional)')}
+                        : (regStep === 1 ? 'Paso 1 de 2 — Crear la cuenta es gratis' : 'Paso 2 de 2 — Información personal (opcional)')}
                     </p>
                   </>
                 )}

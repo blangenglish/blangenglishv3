@@ -47,11 +47,16 @@ serve(async (req) => {
           <h2 style="color:#1a1a2e;font-size:24px;font-weight:800;margin:0 0 12px;">¡Hola, ${name}! 👋</h2>
           <p style="color:#555;font-size:16px;line-height:1.6;margin:0 0 20px;">
             ¡Bienvenido/a a <strong style="color:#7c3aed;">BLANG English Academy</strong>! 🚀<br>
-            Estamos felices de tenerte aquí. Tu cuenta ha sido creada exitosamente y tienes <strong>7 días de prueba gratis</strong> para explorar todo.
+            Estamos felices de tenerte aquí. Tu cuenta ya está creada.
+          </p>
+          <p style="color:#555;font-size:16px;line-height:1.6;margin:0 0 20px;">
+            Para entrar a los cursos te quedan dos caminos: <strong>solicitar los 7 días de prueba gratis</strong>
+            o <strong>activar el plan mensual</strong>. Los dos se piden desde tu panel; nosotros revisamos la
+            solicitud y te escribimos a este mismo correo para dejarte el acceso listo.
           </p>
           <!-- Benefits box -->
           <div style="background:#f5f3ff;border-radius:16px;padding:24px;margin:24px 0;">
-            <p style="color:#7c3aed;font-weight:700;font-size:15px;margin:0 0 14px;">🎯 Lo que puedes hacer ahora:</p>
+            <p style="color:#7c3aed;font-weight:700;font-size:15px;margin:0 0 14px;">🎯 Lo que te espera dentro:</p>
             <table width="100%">
               ${[
                 ['📚', 'Explora los 5 cursos, del A1 al C1'],
@@ -70,7 +75,7 @@ serve(async (req) => {
           <div style="text-align:center;margin:32px 0;">
             <a href="${SITIO}/#/dashboard"
                style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;text-decoration:none;padding:16px 40px;border-radius:50px;font-weight:700;font-size:16px;box-shadow:0 4px 16px rgba(124,58,237,0.35);">
-              ¡Comenzar a aprender! 🚀
+              Ir a mi panel 🚀
             </a>
           </div>
           <p style="color:#888;font-size:13px;line-height:1.5;margin:20px 0 0;text-align:center;">
@@ -107,7 +112,10 @@ serve(async (req) => {
 
     } else if (type === 'plan_selected') {
       const plan = 'Plan Mensual';
-      subject = `¡Tu plan en BLANG está activo, ${name}! ✅`;
+      // Este correo sale cuando el estudiante ELIGE el plan, no cuando ya pagó:
+      // el acceso se abre después, al confirmar el pago. Decir «activo» aquí
+      // contradice al propio recuadro de abajo, que anuncia el link de pago.
+      subject = `¡Recibimos tu solicitud de plan, ${name}! ✅`;
       html = `
 <!DOCTYPE html>
 <html>
@@ -119,10 +127,10 @@ serve(async (req) => {
           ${LOGO_IMG}
         </td></tr>
         <tr><td style="padding:40px;">
-          <h2 style="color:#1a1a2e;margin:0 0 12px;">¡Tu plan está activo! 🎊</h2>
+          <h2 style="color:#1a1a2e;margin:0 0 12px;">¡Recibimos tu solicitud! 🎊</h2>
           <p style="color:#555;font-size:15px;line-height:1.6;">
-            Hola <strong>${name}</strong>, tu <strong style="color:#7c3aed;">${plan}</strong> ha sido activado exitosamente.<br>
-            Ya tienes acceso completo a todos los cursos de BLANG.
+            Hola <strong>${name}</strong>, anotamos tu <strong style="color:#7c3aed;">${plan}</strong>.<br>
+            En cuanto confirmemos el pago te abrimos el acceso completo a todos los cursos de BLANG.
           </p>
           <div style="background:#f5f3ff;border-radius:12px;padding:20px;margin:20px 0;text-align:center;">
             <p style="color:#7c3aed;font-weight:700;margin:0 0 8px;">📧 Recibirás el link de pago a este correo</p>
