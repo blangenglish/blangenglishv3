@@ -11,12 +11,12 @@
  * 1. **No se abre solo.** Un modal al entrar es justo lo que hace que la gente
  *    cierre sin leer. En la primera visita aparece un globito discreto al lado
  *    del botón y nada más; el visitante decide.
- * 2. **Cuatro pasos y se acaba.** El texto está escrito para leerse de un
- *    tirón, no para ser exhaustivo. Cada paso tiene su botón para irse ya a
- *    donde toca, que es lo que de verdad resuelve la duda.
- * 3. **Los pasos viven en el código**, no en la base. Describen cómo está
- *    montado el sitio (qué programas hay, que el test no pide registro, que la
- *    prueba es de 7 días); si eso cambia, cambia con el código. Lo que sí se
+ * 2. **Cinco bloques y se acaba.** Cada uno cuenta qué contiene una parte de
+ *    la web y lleva su botón para irse ya allí, que es lo que de verdad
+ *    resuelve la duda. Nada de rellenos de marca.
+ * 3. **Los bloques viven en el código**, no en la base. Describen cómo está
+ *    montado el sitio y cuánto cuesta; si eso cambia, cambia con el código, y
+ *    los precios salen de `precios.ts` para no quedarse viejos. Lo que sí se
  *    edita desde el panel son el título, el subtítulo y el encendido/apagado.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { ROUTE_PATHS } from '@/lib/index';
 import { tx, withDefaults } from '@/lib/pageSections';
 import { openWhatsApp } from '@/lib/whatsapp';
+import { AUTOESTUDIO_PRECIOS_BASE, cotizacionDePlan, formatCOP } from '@/lib/precios';
 
 /** Marca de «ya lo vio» para no repetir el globito en cada visita. */
 const CLAVE_VISTA = 'blang_guia_vista';
@@ -38,54 +39,74 @@ const MENSAJE_WHATSAPP =
   '¡Hola BLANG English! Estoy mirando la página por primera vez y quiero que me '
   + 'cuenten cómo funciona, por favor.';
 
+/* ── Precios ───────────────────────────────────────────────────────────────
+   Salen de `precios.ts`, que es la única fuente de verdad del proyecto. Si
+   aquí se copiaran a mano, el día que suban se quedaría una cifra vieja en la
+   guía diciéndole al visitante algo que no es. */
+const MENSUAL = AUTOESTUDIO_PRECIOS_BASE.mensual;
+const CON_PROFE = cotizacionDePlan('mensual-profesor');
+
 /**
- * Los cuatro pasos. `accion` es lo que hace el botón:
+ * Qué hay en cada parte de la web. `accion` es lo que hace el botón:
  *  - `ruta`     → navega dentro de la web
  *  - `registro` → abre el modal de registro
+ *
+ * Todo lo que se afirma aquí sale de lo que ya dicen las propias páginas
+ * (el hub de inglés, «Los 5 pasos», «¿Cómo funciona el pago?» y las
+ * preguntas frecuentes). Si cambia lo de allá, hay que cambiarlo aquí.
  */
 const PASOS = [
   {
     emoji: '🌍',
-    titulo: { es: 'Elige tu idioma', en: 'Pick your language' },
+    titulo: { es: 'Dos programas, dos páginas', en: 'Two programs, two pages' },
     texto: {
-      es: 'Inglés para hispanohablantes o español para extranjeros. Son dos programas aparte.',
-      en: 'English for Spanish speakers or Spanish for foreigners. Two separate programs.',
+      es: 'Inglés para hispanohablantes y español para extranjeros. El de inglés se divide en tres módulos: niños (8–13), jóvenes (14–17) y adultos.',
+      en: 'English for Spanish speakers and Spanish for foreigners. English is split into three modules: kids (8–13), teens (14–17) and adults.',
     },
     // Sin banderas a propósito: en Windows los emoji de bandera salen como
     // dos letras sueltas («GB», «ES») y quedan feos.
     botones: [
-      { etiqueta: { es: 'Quiero inglés', en: 'I want English' }, ruta: ROUTE_PATHS.ENGLISH_HUB },
-      { etiqueta: { es: 'Quiero español', en: 'I want Spanish' }, ruta: ROUTE_PATHS.SPANISH },
+      { etiqueta: { es: 'Ver inglés', en: 'See English' }, ruta: ROUTE_PATHS.ENGLISH_HUB },
+      { etiqueta: { es: 'Ver español', en: 'See Spanish' }, ruta: ROUTE_PATHS.SPANISH },
     ],
   },
   {
     emoji: '🎯',
-    titulo: { es: 'Mira en qué nivel estás', en: 'Find out your level' },
+    titulo: { es: 'El test de nivel', en: 'The level test' },
     texto: {
-      es: 'Test gratis y sin registrarte. Al terminar sabes si vas por A1, A2, B1…',
-      en: 'Free test, no sign-up. At the end you know if you are at A1, A2, B1…',
+      es: '30 preguntas de vocabulario, gramática, lectura y escucha; unos 10 minutos. Gratis, sin registrarte y con el resultado al momento: te dice si vas por A1, A2, B1…',
+      en: '30 questions on vocabulary, grammar, reading and listening; about 10 minutes. Free, no sign-up, and the result comes right away: A1, A2, B1…',
     },
     botones: [
       { etiqueta: { es: 'Hacer el test', en: 'Take the test' }, ruta: ROUTE_PATHS.LEVEL_TEST },
     ],
   },
   {
-    emoji: '🎁',
-    titulo: { es: 'Pruébalo 7 días gratis', en: 'Try it free for 7 days' },
+    emoji: '📚',
+    titulo: { es: 'Qué hay dentro de un curso', en: 'What a course contains' },
     texto: {
-      es: 'Creas tu cuenta y entras a la plataforma completa antes de pagar nada.',
-      en: 'Create your account and get into the full platform before paying anything.',
+      es: 'Cinco cursos, del A1 al C1. Avanzas una unidad por semana y cada unidad recorre cinco pasos: gramática, vocabulario, lectura, escucha y práctica con inteligencia artificial. En A1 y A2 las explicaciones van en español; desde B1, todo en inglés.',
+      en: 'Five courses, A1 to C1. One unit per week, and each unit runs through five steps: grammar, vocabulary, reading, listening and AI practice. A1 and A2 are explained in Spanish; from B1 on, everything is in English.',
+    },
+    botones: [],
+  },
+  {
+    emoji: '💳',
+    titulo: { es: 'Cuánto cuesta y cómo se paga', en: 'Price and payment' },
+    texto: {
+      es: `Crear la cuenta es gratis. El plan mensual de los cursos vale ${formatCOP(MENSUAL.cop)} COP (unos ${MENSUAL.usd} USD), con 25% de descuento el primer mes. Nos escribes, te decimos cómo pagar y activamos tu cuenta en máximo 24 horas hábiles. Sin contrato: cancelas cuando quieras.`,
+      en: `Creating the account is free. The monthly course plan is ${formatCOP(MENSUAL.cop)} COP (about ${MENSUAL.usd} USD), with 25% off the first month. You write to us, we tell you how to pay, and we activate your account within 24 business hours. No contract: cancel whenever you like.`,
     },
     botones: [
       { etiqueta: { es: 'Crear mi cuenta', en: 'Create my account' }, accion: 'registro' },
     ],
   },
   {
-    emoji: '📚',
-    titulo: { es: 'Así se estudia', en: 'How it works' },
+    emoji: '🎥',
+    titulo: { es: 'Las clases en vivo van aparte', en: 'Live classes are separate' },
     texto: {
-      es: 'Una unidad nueva cada semana, práctica con inteligencia artificial a cualquier hora y clases en vivo cuando las necesites.',
-      en: 'A new unit every week, AI practice at any hour, and live classes when you need them.',
+      es: `Las clases 1 a 1 con profe no entran en el plan mensual: son un servicio adicional desde ${formatCOP(CON_PROFE?.cop ?? 0)} COP al mes, según cuántos días y cuántas horas armes. Eliges el horario y se coordinan por WhatsApp.`,
+      en: `One-to-one classes with a teacher are not part of the monthly plan: they are an add-on from ${formatCOP(CON_PROFE?.cop ?? 0)} COP a month, depending on how many days and hours you book. You pick the schedule and arrange it over WhatsApp.`,
     },
     botones: [],
   },
@@ -94,8 +115,8 @@ const PASOS = [
 export const GUIA_DEFAULT_CONTENT = {
   title: { es: '¿Es tu primera vez en BLANG?', en: 'First time at BLANG?' },
   subtitle: {
-    es: 'Te ubicas en menos de un minuto.',
-    en: 'You will find your way in under a minute.',
+    es: 'Qué hay en cada parte y cómo se empieza.',
+    en: 'What each part holds, and how to start.',
   },
   nudge: { es: '¿Primera vez aquí?', en: 'First time here?' },
 };
@@ -194,8 +215,8 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
               role="dialog"
               aria-modal="true"
               aria-labelledby="guia-titulo"
-              className="fixed z-40 left-3 right-3 bottom-24 sm:left-auto sm:right-6 sm:w-[25rem]
-                         max-h-[76vh] overflow-y-auto overscroll-contain
+              className="fixed z-40 left-3 right-3 bottom-24 sm:left-auto sm:right-6 sm:w-[27rem]
+                         max-h-[80vh] overflow-y-auto overscroll-contain
                          rounded-3xl bg-card border border-border shadow-2xl outline-none"
               initial={{ opacity: 0, y: 16, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
