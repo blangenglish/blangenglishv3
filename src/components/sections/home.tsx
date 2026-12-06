@@ -157,8 +157,19 @@ export function HomePrograms({ content, style, lang }: SectionProps) {
               onClick={() => navigate(p.route as string)}
               className="relative cursor-pointer bg-white border border-[var(--card-border)] rounded-3xl p-6 sm:p-8 shadow-lg hover:shadow-2xl transition-all flex flex-col overflow-hidden"
             >
-              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[var(--badge-bg)] flex items-center justify-center text-3xl sm:text-4xl shadow-lg mb-5">
-                {p.emoji as string}
+              {/* Las banderas emoji no existen en Windows: el sistema las parte en
+                  sus dos letras sueltas y sin estilo («ES», «GB» en negro y a otro
+                  tipo), que es justo lo que se veía aquí. Por eso la tarjeta pinta
+                  un código de idioma de verdad, puesto a mano y con el estilo de la
+                  casa. `emoji` sigue funcionando para quien prefiera uno. */}
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[var(--badge-bg)] flex items-center justify-center shadow-lg mb-5">
+                {p.code ? (
+                  <span className="text-white font-black text-2xl sm:text-3xl tracking-tight" aria-hidden="true">
+                    {p.code as string}
+                  </span>
+                ) : (
+                  <span className="text-3xl sm:text-4xl" aria-hidden="true">{p.emoji as string}</span>
+                )}
               </div>
               <h2 className="relative text-xl sm:text-2xl font-black text-foreground leading-tight">{tx(p.title, lang)}</h2>
               <p className="relative text-sm font-semibold text-muted-foreground mb-3">{tx(p.subtitle, lang)}</p>
@@ -300,7 +311,7 @@ export const HOME_DEFAULT_CONTENT = {
     cta: { es: 'Conoce precios', en: 'See pricing' },
     items: [
       {
-        id: 'spanish', emoji: '🇪🇸', route: '/espanol',
+        id: 'spanish', code: 'ES', route: '/espanol',
         title: { es: 'Español para extranjeros', en: 'Spanish for Foreigners' },
         subtitle: { es: 'Spanish for Foreigners', en: 'Español para extranjeros' },
         desc: {
@@ -309,7 +320,7 @@ export const HOME_DEFAULT_CONTENT = {
         },
       },
       {
-        id: 'english', emoji: '🇬🇧', route: '/ingles',
+        id: 'english', code: 'EN', route: '/ingles',
         title: { es: 'Inglés para hispanohablantes', en: 'English for Spanish Speakers' },
         subtitle: { es: 'Niños, jóvenes y adultos', en: 'Kids, teens and adults' },
         desc: {

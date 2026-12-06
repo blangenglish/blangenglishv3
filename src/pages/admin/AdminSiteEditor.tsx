@@ -732,11 +732,20 @@ function CampoTarjetas({ def, valor, onChange }) {
         {items.map((it, i) => (
           <div key={it.id ?? i} className="rounded-xl border border-border p-4 space-y-3 bg-muted/20">
             <div className="flex items-center gap-2">
+              {/* Código manda sobre emoji. No pongas banderas: Windows no las
+                  tiene y las parte en dos letras negras sin estilo. */}
+              <input
+                className="w-16 rounded-lg border border-border bg-background px-2 py-1.5 text-center text-sm font-black uppercase"
+                value={it.code ?? ''}
+                onChange={(e) => editarItem(i, 'code', e.target.value.toUpperCase().slice(0, 3))}
+                placeholder="ES"
+                title="Código de idioma (manda sobre el emoji). Máximo 3 letras."
+              />
               <input
                 className="w-16 rounded-lg border border-border bg-background px-2 py-1.5 text-center text-lg"
                 value={it.emoji ?? ''}
                 onChange={(e) => editarItem(i, 'emoji', e.target.value)}
-                title="Emoji"
+                title="Emoji, solo si la tarjeta no lleva código. Nada de banderas: Windows no las dibuja."
               />
               <input
                 className="flex-1 rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-mono"
