@@ -1,1 +1,41 @@
-.claude/worktrees/suspicious-dirac-a3724e/
+# Dependencias y resultado del build.
+#
+# Hasta diciembre de 2026 no había node en la máquina, así que estas carpetas
+# nunca llegaban a existir y el .gitignore no las nombraba. En cuanto se instaló
+# y se corrió `npm install`, un `git add -A` se habría llevado 443 paquetes al
+# repositorio. De ahí esta lista.
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Registros y cachés de las herramientas
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vite/
+.eslintcache
+
+# Lo que deja la skill de diseño al comprobar una página
+.taste-skill/
+
+# Variables de entorno: aquí viven las claves, nunca al repositorio
+.env
+.env.local
+.env.*.local
+
+# Editores y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Worktrees de Claude Code
+.claude/worktrees/
