@@ -35,6 +35,14 @@
 
       gtag('config', 'G-RTTY906M6D');
     </script>
+    <!-- El sistema de diseño del inicio se pide ya, aunque lo aplique React
+         más tarde: así la primera pantalla no espera a la red. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="/assets/system.css">
+    <link rel="preload" as="style" href="/assets/layout/layout.css">
+    <link rel="preload" as="style" href="/assets/motion/motion.css">
+    <link rel="preload" as="style" href="/inicio.css">
   </head>
 
   <body>
