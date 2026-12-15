@@ -131,6 +131,9 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
   /** Qué bloque está desplegado; -1 es «ninguno». */
   const [activo, setActivo] = useState(0);
   const panelRef = useRef(null);
+  /** El botón se esconde cuando el pie entra en pantalla: si no, en el móvil
+   *  se queda encima de los enlaces del pie y no deja pulsarlos. */
+  const [tapaPie, setTapaPie] = useState(false);
 
   const marcarVista = () => {
     try { localStorage.setItem(CLAVE_VISTA, '1'); } catch (_) { /* modo privado */ }
@@ -146,6 +149,17 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
 
     const t = setTimeout(() => setGlobito(true), RETRASO_GLOBITO);
     return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const pie = document.querySelector('footer');
+    if (!pie || typeof IntersectionObserver === 'undefined') return;
+    const vigia = new IntersectionObserver(
+      ([e]) => setTapaPie(e.isIntersecting),
+      { rootMargin: '0px 0px -40% 0px' },
+    );
+    vigia.observe(pie);
+    return () => vigia.disconnect();
   }, []);
 
   // Escape cierra, como cualquier diálogo.
@@ -354,7 +368,11 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
 
       {/* Botón flotante y globito. Van en el mismo contenedor para que el
           globito se coloque solo encima del botón. */}
-      <div className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5">
+      <div
+        className="fixed bottom-5 left-4 sm:bottom-6 sm:left-6 z-40 flex flex-col items-start gap-2.5 transition-opacity duration-200"
+        style={tapaPie && !abierta ? { opacity: 0, pointerEvents: 'none' } : undefined}
+        aria-hidden={tapaPie && !abierta ? true : undefined}
+      >
         <AnimatePresence>
           {globito && !abierta && (
             <motion.div
@@ -362,18 +380,20 @@ export default function GuiaPrimeraVez({ content, lang = 'es', onOpenAuth }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 400, damping: 26 }}
-              className="flex items-center gap-1 bg-card border border-border shadow-lg
-                         rounded-full pl-4 pr-1.5 py-1.5"
+              className="flex items-center gap-2 bg-card border border-border shadow-lg
+                         rounded-full pl-4 pr-1.5"
             >
               <button
                 onClick={abrir}
-                className="text-sm font-semibold text-foreground whitespace-nowrap"
+                className="text-sm font-semibold text-foreground whitespace-nowrap
+                           min-h-[44px] flex items-center"
               >
                 {tx(c.nudge, lang)}
               </button>
               <button
                 onClick={cerrarGlobito}
-                className="p-1 rounded-full text-muted-foreground hover:text-foreground
+                className="w-11 h-11 flex items-center justify-center rounded-full
+                           text-muted-foreground hover:text-foreground
                            hover:bg-muted transition-colors"
                 aria-label="Ocultar el aviso"
               >

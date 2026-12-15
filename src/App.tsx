@@ -11,6 +11,7 @@ import type { AuthModal } from '@/lib/index';
 import { supabase } from '@/integrations/supabase/client';
 import { LanguageProvider } from '@/lib/language';
 import Home from '@/pages/Home';
+import Libro from '@/pages/Libro';
 import EnglishProgram from '@/pages/EnglishProgram';
 import EnglishHub from '@/pages/EnglishHub';
 import LevelTest from '@/pages/LevelTest';
@@ -258,8 +259,19 @@ function AppRoutes() {
   return (
     <>
       <Routes>
+        {/* El libro: toda la parte publica en un solo sitio. Cada separador
+            tiene su direccion propia para poder compartirlo, pero al pulsarlo
+            no se recarga nada: cambia la doble hoja y ya. */}
+        {['/', '/tu-nivel', '/metodologia', '/planes', '/preguntas'].map((ruta) => (
+          <Route
+            key={ruta}
+            path={ruta}
+            element={<Libro onOpenAuth={(m) => setAuthModal(m)} isLoggedIn={isLoggedIn} />}
+          />
+        ))}
+        {/* El inicio anterior, mientras se termina de mudar su contenido. */}
         <Route
-          path={ROUTE_PATHS.HOME}
+          path="/inicio-anterior"
           element={<Home onOpenAuth={(m) => setAuthModal(m)} isLoggedIn={isLoggedIn} />}
         />
         <Route path={ROUTE_PATHS.LESSONS} element={<Lessons {...sharedProps} />} />
