@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTE_PATHS } from '@/lib/index';
 import { useLanguage } from '@/lib/language';
-import { AUTOESTUDIO_PRECIOS_BASE, cotizacionDePlan, formatCOP } from '@/lib/precios';
+import { AUTOESTUDIO_PRECIOS_BASE, PRECIOS, formatCOP } from '@/lib/precios';
 import { openWhatsApp } from '@/lib/whatsapp';
 import LevelQuiz from '@/components/LevelQuiz';
 
@@ -75,7 +75,6 @@ const t = (par, lang) => (lang === 'en' ? par[1] : par[0]);
 /* Las cifras salen del código, nunca de la cabeza: `precios.ts` manda. */
 const MENSUAL = AUTOESTUDIO_PRECIOS_BASE.mensual;
 const TRIMESTRAL = AUTOESTUDIO_PRECIOS_BASE.trimestral;
-const CON_PROFE = cotizacionDePlan('mensual-profesor');
 
 /* ── Los iconos de los marcapáginas ──────────────────────────────────────
    Dibujados a mano y no emoji: Windows parte los emoji de bandera en dos
@@ -141,34 +140,42 @@ function InicioIzquierda({ lang, aPlanes }) {
         {t(['Aprende un nuevo idioma desde ya', 'Start a new language today'], lang)}
       </p>
 
-      <div className="temporada">
-        <h3>{t(['¡Felices fiestas desde BLANG!', 'Happy holidays from BLANG!'], lang)}</h3>
-        <p>
-          {t(['Empieza el año hablando otro idioma: ', 'Start the year speaking another language: '], lang)}
-          <mark>{t(['25% de descuento', '25% off'], lang)}</mark>
-          {t([' en tu primer mes.', ' your first month.'], lang)}
-        </p>
-        <button type="button" className="bt bt--lleno" onClick={aPlanes}>
-          {t(['Ver precios', 'See pricing'], lang)}
-          <span aria-hidden="true">›</span>
-        </button>
+      {/* El pie de la hoja es una rejilla de dos columnas: el personaje a la
+          izquierda y, a su lado, lo que se dice. Antes el personaje iba en
+          posición absoluta y dejaba un agujero a su lado; así cada cosa
+          ocupa su sitio y la hoja se lee entera. */}
+      <div className="bienvenida">
+        <img
+          className="personaje"
+          src="/ilustraciones/cierre.webp"
+          width="820"
+          height="820"
+          alt={t([
+            'El profesor de BLANG abriendo una puerta e invitando a pasar',
+            'The BLANG teacher opening a door and waving you in',
+          ], lang)}
+        />
+
+        <div className="bienvenida__dicho">
+          <div className="temporada">
+            <h3>{t(['¡Felices fiestas desde BLANG!', 'Happy holidays from BLANG!'], lang)}</h3>
+            <p>
+              {t(['Empieza el año hablando otro idioma: ', 'Start the year speaking another language: '], lang)}
+              <mark>{t(['25% de descuento', '25% off'], lang)}</mark>
+              {t([' en tu primer mes.', ' your first month.'], lang)}
+            </p>
+            <button type="button" className="bt bt--lleno" onClick={aPlanes}>
+              {t(['Ver precios', 'See pricing'], lang)}
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <p className="firma">
+            <b>BLANG Academy</b>
+            <span>Speak Up and Stand Out with BLANG</span>
+          </p>
+        </div>
       </div>
-
-      <p className="firma">
-        <b>BLANG Academy</b>
-        <span>Speak Up and Stand Out with BLANG</span>
-      </p>
-
-      <img
-        className="personaje"
-        src="/ilustraciones/cierre.webp"
-        width="820"
-        height="820"
-        alt={t([
-          'El profesor de BLANG abriendo una puerta e invitando a pasar',
-          'The BLANG teacher opening a door and waving you in',
-        ], lang)}
-      />
     </>
   );
 }
@@ -455,36 +462,183 @@ function PlanesIzquierda({ lang, crearCuenta }) {
   );
 }
 
-function PlanesDerecha({ lang, alHub }) {
+/**
+ * «Armar mi plan», paso a paso y sin salir de la hoja.
+ *
+ * Antes este botón te echaba a otra página con los tres módulos. Ahora la
+ * misma hoja va preguntando: primero qué idioma, luego —si es inglés— qué
+ * edad, y al final el precio real de esa combinación. Cada paso sustituye al
+ * anterior, así que nunca ves más de una pregunta a la vez.
+ *
+ * El español no entra en la tabla de precios: tiene precios propios y en
+ * dólares, así que en esa rama se dice eso y se pasa a WhatsApp en vez de
+ * enseñar una cifra que no le corresponde.
+ */
+function PlanesDerecha({ lang }) {
+  const [via, setVia] = useState(null);   // 'en' | 'es'
+  const [edad, setEdad] = useState(null); // 'adultos' | 'jovenes' | 'ninos'
+  const [dias, setDias] = useState(2);
+  const [horas, setHoras] = useState(1);
+
+  const escribir = (texto) => openWhatsApp(texto);
+
+  const EDADES = [
+    ['adultos', t(['Adultos', 'Adults'], lang), t(['Por niveles, con horario flexible', 'By level, flexible timetable'], lang)],
+    ['jovenes', t(['Jóvenes', 'Teens'], lang), t(['14 a 17 años · conversación y examen', '14 to 17 · conversation and exams'], lang)],
+    ['ninos', t(['Niños', 'Kids'], lang), t(['8 a 13 años · sesiones cortas con juegos', '8 to 13 · short sessions with games'], lang)],
+  ];
+
+  /* ── Paso 1: ¿qué idioma? ── */
+  if (!via) {
+    return (
+      <>
+        <h2><span className="chispas">{t(['Arma tu plan de clases', 'Build your class plan'], lang)}</span></h2>
+        <p className="hoja__lema">
+          {t(['Clases 1 a 1 con profesor, aparte del plan de los cursos. Empieza por aquí:',
+            'One-to-one classes with a teacher, separate from the course plan. Start here:'], lang)}
+        </p>
+
+        <div className="escoge">
+          <button type="button" className="opcion" onClick={() => setVia('en')}>
+            <b>{t(['Inglés para hispanohablantes', 'English for Spanish speakers'], lang)}</b>
+            <span>{t(['Niños, jóvenes y adultos', 'Kids, teens and adults'], lang)}</span>
+          </button>
+          <button type="button" className="opcion" onClick={() => setVia('es')}>
+            <b>{t(['Español para extranjeros', 'Spanish for foreigners'], lang)}</b>
+            <span>Spanish for Foreigners</span>
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  /* ── Paso 2: ¿qué edad? Solo en inglés; el español no se divide por edad. ── */
+  if (via === 'en' && !edad) {
+    return (
+      <>
+        <h2><span className="chispas">{t(['¿Para quién es?', 'Who is it for?'], lang)}</span></h2>
+        <button type="button" className="volver" onClick={() => setVia(null)}>
+          <span aria-hidden="true">‹</span> {t(['Cambiar de idioma', 'Change language'], lang)}
+        </button>
+
+        <div className="escoge">
+          {EDADES.map(([id, nombre, detalle]) => (
+            <button type="button" className="opcion" key={id} onClick={() => setEdad(id)}>
+              <b>{nombre}</b>
+              <span>{detalle}</span>
+            </button>
+          ))}
+        </div>
+
+        <p className="hoja__nota">
+          {t(['Si es menor de edad, la cuenta y el pago los hace el padre, la madre o quien tenga la tutela.',
+            'For under-18s, the account and the payment are made by a parent or legal guardian.'], lang)}
+        </p>
+      </>
+    );
+  }
+
+  /* ── Paso 3a: el español va por WhatsApp, no por la tabla ── */
+  if (via === 'es') {
+    return (
+      <>
+        <h2><span className="chispas">{t(['Español para extranjeros', 'Spanish for foreigners'], lang)}</span></h2>
+        <button type="button" className="volver" onClick={() => setVia(null)}>
+          <span aria-hidden="true">‹</span> {t(['Cambiar de idioma', 'Change language'], lang)}
+        </button>
+
+        <div className="plan">
+          <p>
+            {t([
+              'El curso de español tiene sus propios precios, en dólares, y se paga por PayPal. Escríbenos y te pasamos la tabla completa según los días y las horas que quieras.',
+              'The Spanish course has its own pricing, in US dollars, paid by PayPal. Write to us and we will send you the full table for the days and hours you want.',
+            ], lang)}
+          </p>
+          <button
+            type="button"
+            className="bt bt--lleno"
+            onClick={() => escribir(lang === 'en'
+              ? 'Hi! I would like the pricing for Spanish for Foreigners.'
+              : '¡Hola! Quisiera los precios del curso de Español para Extranjeros.')}
+          >
+            {t(['Pedir precios por WhatsApp', 'Ask for pricing on WhatsApp'], lang)}
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  /* ── Paso 3b: la tabla real de inglés, por días y horas ── */
+  const tarifa = PRECIOS[horas]?.[dias];
+  const nombreEdad = EDADES.find(([id]) => id === edad)?.[1] ?? '';
+
   return (
     <>
-      <h2><span className="chispas">{t(['Clases con profesor', 'Classes with a teacher'], lang)}</span></h2>
+      <h2><span className="chispas">{t(['Tu plan', 'Your plan'], lang)}</span></h2>
+      <button type="button" className="volver" onClick={() => setEdad(null)}>
+        <span aria-hidden="true">‹</span> {t(['Cambiar de grupo', 'Change group'], lang)}
+      </button>
+
       <p className="hoja__lema">
-        {t(['Van aparte del plan: eliges cuántos días a la semana y cuántas horas.',
-          'Separate from the plan: you pick how many days a week and how many hours.'], lang)}
+        {t([`Inglés · ${nombreEdad}. Elige cuántos días y de cuánto:`,
+          `English · ${nombreEdad}. Pick how many days and how long:`], lang)}
       </p>
+
+      <div className="mandos">
+        <div className="mando">
+          <span className="mando__nombre">{t(['Días a la semana', 'Days a week'], lang)}</span>
+          <div className="mando__fila" role="group">
+            {[1, 2, 3, 4, 5].map((d) => (
+              <button
+                type="button"
+                key={d}
+                className="ficha"
+                aria-pressed={d === dias}
+                onClick={() => setDias(d)}
+              >{d}</button>
+            ))}
+          </div>
+        </div>
+        <div className="mando">
+          <span className="mando__nombre">{t(['Horas por clase', 'Hours per class'], lang)}</span>
+          <div className="mando__fila" role="group">
+            {[1, 2].map((h) => (
+              <button
+                type="button"
+                key={h}
+                className="ficha"
+                aria-pressed={h === horas}
+                onClick={() => setHoras(h)}
+              >{h}</button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       <div className="plan">
         <p className="plan__precio">
-          <b>{t(['Desde ', 'From '], lang)}{formatCOP(CON_PROFE?.cop ?? 0)} COP</b>
-          <span>{t(['al mes · según días y horas', 'a month · by days and hours'], lang)}</span>
+          <b>{formatCOP(tarifa.final)} COP</b>
+          <span>
+            {t([`al mes · ${tarifa.unidades} ${tarifa.label}s · ${formatCOP(tarifa.valorUnit)} cada ${tarifa.label}`,
+              `a month · ${tarifa.unidades} ${tarifa.label}s · ${formatCOP(tarifa.valorUnit)} each`], lang)}
+          </span>
         </p>
-        <ul className="plan__lista">
-          <li>{t(['El día y la franja que elijas', 'The day and slot you pick'], lang)}</li>
-          <li>{t(['Por Google Meet, en inglés o en español', 'On Google Meet, in English or Spanish'], lang)}</li>
-          <li>{t(['Cuantos más días, más barata sale la hora', 'The more days, the cheaper the hour'], lang)}</li>
-        </ul>
-        <button type="button" className="bt bt--lleno" onClick={alHub}>
-          {t(['Armar mi plan de clases', 'Build my class plan'], lang)}
+        <button
+          type="button"
+          className="bt bt--lleno"
+          onClick={() => escribir(lang === 'en'
+            ? `Hi! I want to build a class plan: English, ${nombreEdad}, ${dias} days a week, ${horas} hour(s) per class.`
+            : `¡Hola! Quiero armar un plan de clases: inglés, ${nombreEdad}, ${dias} días a la semana, ${horas} hora(s) por clase.`)}
+        >
+          {t(['Pedir este plan', 'Request this plan'], lang)}
           <span aria-hidden="true">›</span>
         </button>
       </div>
 
       <p className="hoja__nota">
-        {t([
-          'El pago es por transferencia bancaria o por PayPal.',
-          'Payment is by bank transfer or PayPal.',
-        ], lang)}
+        {t(['Te asignamos el mismo horario fijo cada semana, por Google Meet.',
+          'We fix the same weekly slot for you, on Google Meet.'], lang)}
       </p>
     </>
   );
@@ -492,37 +646,69 @@ function PlanesDerecha({ lang, alHub }) {
 
 /* ── Preguntas ───────────────────────────────────────────────────────── */
 
+/**
+ * Las preguntas van plegadas, no en una lista larga.
+ *
+ * Son doce, y doce respuestas abiertas no caben en una hoja: o se desbordaba
+ * la página o había que recortarlas hasta dejarlas inútiles. Plegadas caben
+ * las doce, se ve el índice entero de un vistazo y cada quien abre la suya.
+ * La primera va abierta para que se entienda que se abren.
+ *
+ * Todas salen de `src/pages/FAQ.tsx`, que es donde viven las respuestas
+ * oficiales; aquí no hay ninguna escrita de nuevo.
+ */
 function PreguntasIzquierda({ lang }) {
   const dudas = [
-    [t(['¿Cómo pago?', 'How do I pay?'], lang),
-      t(['Por transferencia bancaria o por PayPal. Abrimos el acceso en máximo 48 horas hábiles.',
-        'By bank transfer or PayPal. We open access within 48 business hours.'], lang)],
-    [t(['¿Puedo cancelar cuando quiera?', 'Can I cancel whenever I want?'], lang),
-      t(['Sí. No hay contrato ni permanencia: cancelas desde tu perfil.',
-        'Yes. No contract, no tie-in: you cancel from your profile.'], lang)],
     [t(['¿Tengo que saber algo para empezar?', 'Do I need to know anything to start?'], lang),
-      t(['No. El A1 empieza por el alfabeto. Si ya sabes algo, el test de nivel te dice por dónde entrar.',
-        'No. A1 starts with the alphabet. If you know some, the level test says where to come in.'], lang)],
+      t(['No. El A1 empieza por el alfabeto. Si ya sabes algo, puedes entrar directo en A2 o B1, y el test de nivel te dice cuál te toca.',
+        'No. A1 starts with the alphabet. If you already know some, you can come straight in at A2 or B1, and the level test tells you which.'], lang)],
+    [t(['¿Cuánto tiempo tengo que dedicarle?', 'How much time does it take?'], lang),
+      t(['Una unidad por semana: unos cuatro días de 30 a 45 minutos. Pero vas a tu ritmo, más rápido o más lento.',
+        'One unit a week: about four days of 30 to 45 minutes. But you go at your own pace, faster or slower.'], lang)],
+    [t(['¿Hay que instalar algo?', 'Do I need to install anything?'], lang),
+      t(['No. Funciona desde el navegador, en computador, tablet o celular. Solo necesitas internet.',
+        'No. It runs in the browser, on a computer, tablet or phone. You only need internet.'], lang)],
     [t(['¿En qué idioma se explica?', 'What language is it explained in?'], lang),
       t(['Hasta A2, la gramática se explica en español, para que la regla se entienda desde el primer día.',
         'Up to A2, the grammar is explained in Spanish, so the rule lands from day one.'], lang)],
-    [t(['¿Sirve para niños?', 'Is it for children too?'], lang),
-      t(['Sí. El inglés tiene tres módulos según la edad —niños, jóvenes y adultos—, cada uno con su ritmo y sus contenidos.',
-        'Yes. English has three modules by age — kids, teens and adults — each with its own pace and content.'], lang)],
+    [t(['¿Sirve para niños y adolescentes?', 'Is it for kids and teens?'], lang),
+      t(['Sí. Al armar el plan de clases eliges entre niños (8 a 13), jóvenes (14 a 17) y adultos. Si es menor de edad, la cuenta y el pago los hace el padre, la madre o quien tenga la tutela.',
+        'Yes. When you build the class plan you choose kids (8 to 13), teens (14 to 17) or adults. For under-18s, the account and payment are made by a parent or legal guardian.'], lang)],
+    [t(['¿Cómo pago?', 'How do I pay?'], lang),
+      t(['PayPal en dólares desde cualquier país; desde Colombia, además, Bold/PSE, transferencia Bancolombia y Bre-B. El pago se coordina por WhatsApp.',
+        'PayPal in US dollars from anywhere; from Colombia also Bold/PSE, Bancolombia transfer and Bre-B. Payment is arranged over WhatsApp.'], lang)],
+    [t(['¿Cómo funciona el 25% del primer mes?', 'How does the 25% first month work?'], lang),
+      t(['Es para cuentas nuevas que nunca han pagado: un cuarto menos, no un mes gratis. Solo en el plan mensual de inglés, una vez por cuenta.',
+        'It is for new accounts that have never paid: a quarter off, not a free month. Monthly English plan only, once per account.'], lang)],
+    [t(['¿Puedo cancelar cuando quiera?', 'Can I cancel whenever I want?'], lang),
+      t(['Sí. El acceso sigue hasta el final del periodo ya pagado y no se hacen más cobros.',
+        'Yes. Access runs to the end of the period you already paid for, and there are no further charges.'], lang)],
+    [t(['¿Hacen reembolsos?', 'Do you give refunds?'], lang),
+      t(['No, una vez procesado el pago. Si hay un fallo técnico grave que sea culpa nuestra, escríbenos y lo miramos.',
+        'No, once the payment has gone through. If there is a serious technical fault on our side, write to us and we will look at it.'], lang)],
+    [t(['¿Qué son las clases en vivo?', 'What are the live classes?'], lang),
+      t(['Clases 1 a 1 con profesor por Google Meet, con el mismo horario fijo cada semana. Van aparte del plan de los cursos.',
+        'One-to-one classes with a teacher on Google Meet, same fixed slot every week. They are separate from the course plan.'], lang)],
+    [t(['¿Puedo cambiar una clase de día?', 'Can I move a class?'], lang),
+      t(['Sí, avisando por WhatsApp con 24 horas de antelación. Si no, la clase cuenta como dada.',
+        'Yes, by telling us on WhatsApp 24 hours ahead. Otherwise the class counts as taken.'], lang)],
+    [t(['¿Puedo compartir mi cuenta?', 'Can I share my account?'], lang),
+      t(['No. Cada cuenta es personal, y el material del curso tampoco se puede copiar ni repartir.',
+        'No. Each account is personal, and the course material cannot be copied or passed around either.'], lang)],
   ];
 
   return (
     <>
       <h2>{t(['Las ', 'The '], lang)}<em className="trazo">{t(['dudas', 'usual'], lang)}</em>{t([' de siempre', ' questions'], lang)}</h2>
 
-      <dl className="dudas">
-        {dudas.map(([q, a]) => (
-          <div className="duda" key={q}>
-            <dt>{q}</dt>
-            <dd>{a}</dd>
-          </div>
+      <div className="dudas">
+        {dudas.map(([q, a], i) => (
+          <details className="duda" key={q} open={i === 0}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
         ))}
-      </dl>
+      </div>
     </>
   );
 }
@@ -535,22 +721,8 @@ function PreguntasDerecha({ lang }) {
   );
 
   return (
-    <>
+    <div className="centrado">
       <h2><span className="chispas">{t(['¿Seguimos por WhatsApp?', 'Shall we talk on WhatsApp?'], lang)}</span></h2>
-
-      <div className="temporada">
-        <h3>{t(['Escríbenos', 'Write to us'], lang)}</h3>
-        <p>
-          {t([
-            'Si tu duda no está aquí, pregúntala y ya. Contestamos en horario hábil.',
-            'If your question is not here, just ask. We answer during business hours.',
-          ], lang)}
-        </p>
-        <button type="button" className="bt bt--lleno" onClick={escribir}>
-          {t(['Abrir WhatsApp', 'Open WhatsApp'], lang)}
-          <span aria-hidden="true">›</span>
-        </button>
-      </div>
 
       <img
         className="dibujo"
@@ -562,7 +734,19 @@ function PreguntasDerecha({ lang }) {
           'The BLANG teacher answering a question from his phone',
         ], lang)}
       />
-    </>
+
+      <p className="hoja__lema">
+        {t([
+          'Si tu duda no está en la lista, pregúntala y ya. Revisamos los mensajes de lunes a sábado.',
+          'If your question is not on the list, just ask. We read messages Monday to Saturday.',
+        ], lang)}
+      </p>
+
+      <button type="button" className="bt bt--lleno" onClick={escribir}>
+        {t(['Abrir WhatsApp', 'Open WhatsApp'], lang)}
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
   );
 }
 
@@ -607,7 +791,7 @@ export default function Libro({ onOpenAuth }) {
     ],
     planes: [
       <PlanesIzquierda key="i" lang={lang} crearCuenta={crearCuenta} />,
-      <PlanesDerecha key="d" lang={lang} alHub={() => navigate(ROUTE_PATHS.ENGLISH_HUB)} />,
+      <PlanesDerecha key="d" lang={lang} />,
     ],
     preguntas: [
       <PreguntasIzquierda key="i" lang={lang} />,
