@@ -293,8 +293,8 @@
 .programa__dibujo {
   display: block;
   width: 100%; height: auto;
-  border-radius: 14px;
-  background: #fff;
+  /* Sin fondo: las ilustraciones son transparentes, así que el dibujo se
+     posa sobre el lila de la tarjeta en vez de traer su propio recuadro. */
 }
 .programa__filete { background: color-mix(in srgb, var(--libro-tapa) 22%, transparent); }
 .programa__texto { min-width: 0; display: grid; gap: 6px; justify-items: start; }
