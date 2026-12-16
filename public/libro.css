@@ -483,3 +483,202 @@
    las lleva necesita ese margen o se saldrían por el canto de la hoja. */
 .hoja h2:has(.chispas) { padding-inline: 34px; }
 @media (max-width: 899px) { .hoja h2:has(.chispas) { padding-inline: 26px; } }
+
+/* ═══ Las piezas de las otras cuatro hojas ═══════════════════════════════ */
+
+/* La escalera A1 → C1. La chapa del nivel va a la izquierda, fija, para que
+   los cinco peldaños se lean como una columna y no como cinco párrafos. */
+.peldanos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.peldano {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--libro-lila);
+  font-size: clamp(13px, 1.05vw, 14.5px);
+  line-height: 1.45;
+  color: var(--libro-tinta-suave);
+}
+.peldano__chapa {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--libro-tapa);
+  color: #fff;
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+/* Las dos cifras del temario, al pie de la escalera. */
+.cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0 0;
+}
+.cifras > div {
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--libro-lila-hondo);
+}
+.cifras dt {
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1;
+  color: var(--libro-tapa);
+}
+.cifras dd {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--libro-tinta-suave);
+}
+
+/* Los cinco pasos de una unidad. El número es el que lleva el orden. */
+.recetas {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.receta {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-size: clamp(13px, 1.05vw, 14.5px);
+  line-height: 1.45;
+  color: var(--libro-tinta-suave);
+}
+.receta__num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--libro-lila-hondo);
+  color: var(--libro-tapa);
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+}
+.receta b {
+  display: block;
+  color: var(--libro-tinta);
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* La tarjeta de un plan: el precio grande, lo que incluye, y el botón. */
+.plan {
+  padding: clamp(16px, 1.6vw, 22px);
+  border-radius: 18px;
+  border: 1.5px solid var(--libro-lila-hondo);
+  background: var(--libro-lila);
+}
+.plan__precio {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 12px;
+}
+.plan__precio b {
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(24px, 2.2vw, 31px);
+  line-height: 1.1;
+  color: var(--libro-tapa);
+}
+.plan__precio span {
+  font-size: 13px;
+  color: var(--libro-tinta-suave);
+}
+.plan__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(13px, 1.05vw, 14.5px);
+  line-height: 1.4;
+  color: var(--libro-tinta-suave);
+}
+/* La marca de verificado se dibuja, no se escribe: un emoji de palomita
+   cambia de forma en cada sistema y en Windows sale en negro. */
+.plan__lista li {
+  position: relative;
+  padding-left: 24px;
+}
+.plan__lista li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.38em;
+  width: 11px;
+  height: 6px;
+  border-left: 2.2px solid var(--libro-tapa);
+  border-bottom: 2.2px solid var(--libro-tapa);
+  border-radius: 1px;
+  transform: rotate(-45deg);
+}
+.plan__otro {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--libro-tinta-suave);
+}
+
+/* Las preguntas. */
+.dudas { margin: 0; }
+.duda + .duda {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--libro-lila-hondo);
+}
+.duda dt {
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(15px, 1.25vw, 17px);
+  color: var(--libro-tinta);
+}
+.duda dd {
+  margin: 5px 0 0;
+  font-size: clamp(13px, 1.05vw, 14.5px);
+  line-height: 1.5;
+  color: var(--libro-tinta-suave);
+}
+
+/* La nota al pie de una hoja: lo que matiza, no lo que vende. */
+.hoja__nota {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--libro-tinta-suave);
+}
+
+/* Un dibujo suelto que cierra la hoja, centrado y sin salirse. */
+.dibujo {
+  width: clamp(150px, 16vw, 215px);
+  height: auto;
+  margin: auto auto 0;
+  display: block;
+}
+
+/* Una tarjeta de programa que es la única de su hoja puede estirarse. */
+.programa--alto { flex: 0 0 auto; }
