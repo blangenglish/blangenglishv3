@@ -17,7 +17,7 @@
   --libro-lila: #f3edff;
   --libro-lila-hondo: #e7dcff;
   --libro-tinta: #1a1033;
-  --libro-tinta-suave: #574a6b;
+  --libro-tinta-suave: #3f3357;
   --libro-ambar: #ffc95c;
 
   min-height: 100vh;
@@ -28,7 +28,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-items: center;
-  padding: clamp(12px, 2.4vw, 36px);
+  padding: clamp(10px, 1.4vw, 22px);
   background:
     radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--libro-tapa) 12%, transparent) 0%, transparent 55%),
     radial-gradient(100% 80% at 92% 10%, color-mix(in srgb, var(--libro-ambar) 26%, transparent) 0%, transparent 50%),
@@ -43,7 +43,7 @@
 
 .libro__tapa {
   position: relative;
-  width: min(1240px, 100%);
+  width: min(1560px, 100%);
   background: var(--libro-tapa);
   border-radius: 26px;
   padding: 14px;
@@ -153,7 +153,7 @@
   gap: clamp(18px, 2.6vw, 40px);
   align-items: stretch;
   margin-top: clamp(14px, 1.8vw, 24px);
-  min-height: clamp(420px, 56vh, 620px);
+  min-height: clamp(440px, 64vh, 760px);
 }
 
 .libro__lomo {
@@ -306,6 +306,7 @@
   margin: 0;
 }
 .programa__sub {
+  font-size: 14.5px;
   font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
   font-size: clamp(14px, 1.2vw, 17px);
   font-weight: 600;
@@ -313,7 +314,7 @@
   color: var(--libro-tapa);
   margin: 0;
 }
-.programa p { margin: 0; font-size: clamp(13px, 1.05vw, 15px); color: var(--libro-tinta-suave); line-height: 1.5; }
+.programa p { margin: 0; font-size: clamp(14.5px, 1.15vw, 16.5px); color: var(--libro-tinta-suave); line-height: 1.5; }
 
 /* Las chispas que acompañan al titular de la derecha. */
 .chispas { position: relative; }
@@ -504,7 +505,7 @@
   padding: 11px 14px;
   border-radius: 13px;
   background: var(--libro-lila);
-  font-size: clamp(13px, 1.05vw, 14.5px);
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
   line-height: 1.45;
   color: var(--libro-tinta-suave);
 }
@@ -542,7 +543,7 @@
 }
 .cifras dd {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.35;
   color: var(--libro-tinta-suave);
 }
@@ -561,7 +562,7 @@
   grid-template-columns: 30px 1fr;
   gap: 12px;
   align-items: start;
-  font-size: clamp(13px, 1.05vw, 14.5px);
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
   line-height: 1.45;
   color: var(--libro-tinta-suave);
 }
@@ -606,7 +607,7 @@
   color: var(--libro-tapa);
 }
 .plan__precio span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--libro-tinta-suave);
 }
 .plan__lista {
@@ -616,7 +617,7 @@
   margin: 0 0 12px;
   padding: 0;
   list-style: none;
-  font-size: clamp(13px, 1.05vw, 14.5px);
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
   line-height: 1.4;
   color: var(--libro-tinta-suave);
 }
@@ -640,34 +641,14 @@
 }
 .plan__otro {
   margin: 0 0 14px;
-  font-size: 12.5px;
-  color: var(--libro-tinta-suave);
-}
-
-/* Las preguntas. */
-.dudas { margin: 0; }
-.duda + .duda {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1.5px solid var(--libro-lila-hondo);
-}
-.duda dt {
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
-  font-weight: 600;
-  font-size: clamp(15px, 1.25vw, 17px);
-  color: var(--libro-tinta);
-}
-.duda dd {
-  margin: 5px 0 0;
-  font-size: clamp(13px, 1.05vw, 14.5px);
-  line-height: 1.5;
+  font-size: 13.5px;
   color: var(--libro-tinta-suave);
 }
 
 /* La nota al pie de una hoja: lo que matiza, no lo que vende. */
 .hoja__nota {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: var(--libro-tinta-suave);
 }
@@ -682,3 +663,277 @@
 
 /* Una tarjeta de programa que es la única de su hoja puede estirarse. */
 .programa--alto { flex: 0 0 auto; }
+
+/* ═══ Revisión: hoja de bienvenida, selector por pasos y preguntas ══════ */
+
+/* El pie de la hoja de bienvenida. Dos columnas de verdad: el personaje y lo
+   que se dice. Antes el personaje flotaba en posición absoluta y dejaba un
+   agujero a su lado que no sabía llenar nadie. */
+.bienvenida {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.3fr);
+  gap: clamp(10px, 1.4vw, 20px);
+  align-items: end;
+  margin-top: auto; /* se pega al pie, pase lo que pase arriba */
+}
+.bienvenida__dicho {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vw, 16px);
+  min-width: 0;
+}
+/* El personaje ya no es absoluto: es una celda. Sigue asomando por el canto
+   de la hoja, pero con un margen negativo que la rejilla sí entiende. */
+.personaje {
+  position: static;
+  display: block;
+  width: calc(100% + clamp(16px, 2vw, 34px));
+  max-width: none;
+  height: auto;
+  margin-left: calc(-1 * clamp(16px, 2vw, 34px));
+  align-self: end;
+}
+/* Ya no hacen falta: la rejilla aparta por sí sola lo que antes se apartaba
+   a mano para no quedar debajo del personaje. */
+@media (min-width: 900px) {
+  .temporada, .firma { margin-left: 0; }
+}
+
+/* Las tarjetas que se eligen en «arma tu plan». */
+.escoge {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.opcion {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  padding: clamp(13px, 1.4vw, 18px) clamp(15px, 1.6vw, 20px);
+  border: 2px solid var(--libro-lila-hondo);
+  border-radius: 15px;
+  background: var(--libro-lila);
+  color: var(--libro-tinta);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .15s, transform .15s, background .15s;
+}
+.opcion b {
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.2;
+}
+.opcion span { font-size: 14px; color: var(--libro-tinta-suave); }
+.opcion:hover { border-color: var(--libro-tapa); background: var(--libro-lila-hondo); transform: translateY(-2px); }
+
+/* El enlace de volver un paso atrás. */
+.volver {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--libro-tapa);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.volver:hover { text-decoration: underline; }
+
+/* Los mandos de días y horas. */
+.mandos {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: clamp(12px, 1.6vw, 22px);
+}
+.mando { display: grid; gap: 7px; }
+.mando__nombre {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--libro-tinta-suave);
+}
+.mando__fila { display: flex; gap: 7px; }
+.ficha {
+  width: 44px; height: 44px;
+  border: 2px solid var(--libro-lila-hondo);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--libro-tinta);
+  font: inherit;
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.ficha:hover { border-color: var(--libro-tapa); }
+.ficha[aria-pressed='true'] {
+  background: var(--libro-tapa);
+  border-color: var(--libro-tapa);
+  color: #fff;
+}
+
+/* Las preguntas, plegadas. */
+.dudas { display: flex; flex-direction: column; }
+.duda {
+  border-bottom: 1.5px solid var(--libro-lila-hondo);
+}
+.duda summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(15px, 1.2vw, 16.5px);
+  color: var(--libro-tinta);
+}
+.duda summary::-webkit-details-marker { display: none; }
+/* El signo de abrir y cerrar se dibuja con bordes: un carácter de flecha
+   cambia de forma en cada sistema y un emoji directamente se rompe. */
+.duda summary::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px; height: 8px;
+  margin-left: 3px;
+  border-right: 2.2px solid var(--libro-tapa);
+  border-bottom: 2.2px solid var(--libro-tapa);
+  transform: rotate(-45deg);
+  transition: transform .18s;
+}
+.duda[open] summary::before { transform: rotate(45deg); }
+.duda summary:hover { color: var(--libro-tapa); }
+.duda p {
+  margin: 0 0 12px 21px;
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  line-height: 1.5;
+  color: var(--libro-tinta-suave);
+}
+
+/* Una hoja cuyo contenido va centrado en los dos ejes. */
+.centrado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.6vw, 20px);
+  height: 100%;
+  text-align: center;
+}
+.centrado .dibujo { margin: 0; }
+.centrado .hoja__lema { max-width: 34ch; }
+
+@media (max-width: 899px) {
+  .bienvenida { grid-template-columns: 1fr; }
+  .personaje { width: 62%; margin: 0 auto; order: 2; }
+  .mandos { grid-template-columns: 1fr; }
+}
+
+/* Doce preguntas no caben en una hoja, y estirarla rompía el libro: se salía
+   de la pantalla y cortaba los marcapáginas. Así que la lista rueda dentro de
+   su propia hoja, como el índice de un libro que se pasa con el dedo. */
+.dudas {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: clamp(360px, 58vh, 680px);
+  overflow-y: auto;
+  padding-right: 8px;
+  /* Un carril fino y discreto: no debe competir con el contenido. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--libro-lila-hondo) transparent;
+}
+.dudas::-webkit-scrollbar { width: 8px; }
+.dudas::-webkit-scrollbar-track { background: transparent; }
+.dudas::-webkit-scrollbar-thumb {
+  background: var(--libro-lila-hondo);
+  border-radius: 99px;
+}
+.dudas::-webkit-scrollbar-thumb:hover { background: var(--libro-tapa); }
+
+/* ── Apretar el teléfono ──────────────────────────────────────────────────
+   Tres hojas se pasaban entre 2 y 26 px del alto de pantalla y obligaban a
+   un scroll corto y feo: el libro asomaba por abajo. Aquí se recorta de
+   todas partes un poco —cabecera, titulares, tarjetas, peldaños— en vez de
+   mucho de un sitio, para que ninguna hoja quede estrecha.
+   Se respetan los 44 px de alto de todo lo que se pulsa. */
+@media (max-width: 899px) {
+  .libro { padding: 6px; }
+  .libro__tapa { padding: 8px; }
+  .libro__hojas { padding: 11px; }
+
+  .libro__cabecera { gap: 8px; margin: -11px -11px 0; padding: 0 11px; }
+  .libro__logo { padding-top: 8px; }
+  .libro__acceso { padding-top: 6px; }
+  .libro__seps { margin-top: 3px; }
+
+  /* El titular de hoja, un punto más corto: a 30 px ocupaba tres renglones
+     en los enunciados largos y se comía media hoja. */
+  .hoja h2 { font-size: 26px; }
+  .hoja { gap: 10px; }
+
+  .libro__doble { margin-top: 10px; }
+  .libro__pie { margin-top: 10px; padding-top: 9px; }
+
+  .programa { padding: 12px; gap: 10px; }
+  .personaje { width: clamp(140px, 40vw, 190px); }
+
+  .peldanos { gap: 8px; }
+  .peldano { padding: 9px 12px; }
+  .cifras { gap: 10px; margin-top: 10px; }
+  .cifras > div { padding: 10px 12px; }
+
+  .recetas { gap: 8px; }
+  .plan { padding: 14px; }
+  .plan__lista { gap: 6px; }
+}
+
+/* ── El libro cabe siempre en la pantalla del teléfono ────────────────────
+   Apretar márgenes sirve en un móvil alto, pero en uno corto —o en
+   cualquiera con la barra del navegador puesta, que se come unos 100 px— el
+   contenido no cabe y volvía el scroll que arrastraba el libro entero fuera
+   de la pantalla.
+   Así que el libro ocupa exactamente la pantalla y es la hoja la que rueda
+   por dentro, como pasar el dedo por una página. Las tapas, los
+   marcapáginas y el «1 de 2» se quedan quietos y siempre a mano.
+   100svh y no 100vh: svh es la altura con la barra del navegador fuera, que
+   es la que de verdad se ve. */
+@media (max-width: 899px) {
+  .libro {
+    height: 100svh;
+    align-items: stretch;
+    padding: 6px 6px 15px; /* el hueco de abajo es para el canto de hojas */
+  }
+  .libro__tapa {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .libro__hojas {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .libro__cabecera, .libro__pie { flex: 0 0 auto; }
+  .libro__doble {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .hoja {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .hoja::-webkit-scrollbar { display: none; }
+  /* La lista de preguntas ya no necesita su propio carril: rueda la hoja. */
+  .dudas { max-height: none; overflow: visible; padding-right: 0; }
+}
