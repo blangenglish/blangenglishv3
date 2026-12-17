@@ -145,12 +145,12 @@ function InicioIzquierda({ lang, aPlanes }) {
 
         <img
           className="personaje"
-          src="/ilustraciones/cierre.webp"
-          width="820"
+          src="/ilustraciones/bienvenida.webp"
+          width="653"
           height="820"
           alt={t([
-            'El profesor de BLANG abriendo una puerta e invitando a pasar',
-            'The BLANG teacher opening a door and waving you in',
+            'El profesor de BLANG saludando con la mano',
+            'The BLANG teacher waving hello',
           ], lang)}
         />
 
@@ -184,12 +184,12 @@ function InicioDerecha({ lang, aPlanes }) {
       <article className="programa">
         <img
           className="programa__dibujo"
-          src="/ilustraciones/clases.webp"
+          src="/ilustraciones/espanol.webp"
           width="820"
           height="820"
           alt={t([
-            'El profesor de BLANG dando una clase de español por videollamada',
-            'The BLANG teacher giving a Spanish class over video',
+            'El profesor de BLANG con las banderas de Colombia, México, España y Argentina',
+            'The BLANG teacher with the flags of Colombia, Mexico, Spain and Argentina',
           ], lang)}
         />
         <div className="programa__filete" aria-hidden="true" />
@@ -212,12 +212,12 @@ function InicioDerecha({ lang, aPlanes }) {
       <article className="programa">
         <img
           className="programa__dibujo"
-          src="/ilustraciones/niveles.webp"
+          src="/ilustraciones/ingles.webp"
           width="820"
           height="820"
           alt={t([
-            'El profesor de BLANG subiendo los escalones A1, A2, B1, B2 y C1',
-            'The BLANG teacher climbing the A1, A2, B1, B2 and C1 steps',
+            'El profesor de BLANG con las banderas de Estados Unidos, Reino Unido, Canadá y Australia',
+            'The BLANG teacher with the flags of the United States, the United Kingdom, Canada and Australia',
           ], lang)}
         />
         <div className="programa__filete" aria-hidden="true" />
