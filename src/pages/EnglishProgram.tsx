@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import PaginaLibro from '@/components/PaginaLibro';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ChevronRight, Star, Lock, Sparkles } from 'lucide-react';
@@ -169,9 +170,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
 
   return (
     <Layout onOpenAuth={onOpenAuth} navMode="back">
-
-      {/* PAGE BG */}
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-purple-50 via-violet-50/60 to-background pointer-events-none" />
+      <PaginaLibro>
 
       {/* ── PLANES — PRIMER BLOQUE ──
           Reemplaza al antiguo bloque de "Clases 1 a 1". Las tres tarjetas salen
@@ -179,9 +178,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
           este archivo. El acceso a English for You es igual en los tres, así
           que va aparte al pie de cada tarjeta y no repetido en la lista. */}
       <section id="planes" className="py-14 sm:py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-50 via-purple-50 to-gray-100" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/8 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-violet-300/15 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-[var(--libro-lila)]" />
 
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -205,7 +202,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
                  que no va dentro de una tarjeta. Se presenta abierto sobre la
                  sección, con los puntos en dos columnas para que se lea de una. */
               <motion.div variants={fadeInUp} className="max-w-3xl mx-auto text-center">
-                <div className="w-16 h-16 rounded-3xl bg-[#4C1D95] flex items-center justify-center text-3xl shadow-lg mx-auto mb-5">
+                <div className="w-16 h-16 rounded-3xl bg-[var(--libro-canto)] flex items-center justify-center text-3xl shadow-lg mx-auto mb-5">
                   {PLANES[0].emoji}
                 </div>
 
@@ -231,7 +228,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
                 </p>
 
                 <Button
-                  className="w-full sm:w-auto sm:px-14 rounded-xl py-6 font-bold text-base bg-[#111111] hover:bg-[#111111]/90 text-white transition-colors gap-2 shadow-lg"
+                  className="w-full sm:w-auto sm:px-14 rounded-xl py-6 font-bold text-base bg-[var(--libro-tapa)] hover:bg-[var(--libro-canto)] text-white transition-colors gap-2 shadow-lg"
                   onClick={() => onOpenAuth?.('register')}
                 >
                   {t.planes.cta}
@@ -250,7 +247,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
                         : 'border-border/50'
                     }`}
                   >
-                    <div className="w-14 h-14 rounded-2xl bg-[#4C1D95] flex items-center justify-center text-2xl shadow-lg mb-4">
+                    <div className="w-14 h-14 rounded-2xl bg-[var(--libro-canto)] flex items-center justify-center text-2xl shadow-lg mb-4">
                       {plan.emoji}
                     </div>
 
@@ -280,13 +277,13 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
                           elige horas y días y ve el precio. No inscribe ni cobra. */}
                       <Button
                         variant="outline"
-                        className="w-full rounded-xl py-5 font-bold text-sm border-2 border-[#111111]/20 hover:bg-[#111111]/5 transition-colors"
+                        className="w-full rounded-xl py-5 font-bold text-sm border-2 border-[var(--libro-tapa)]/30 hover:bg-[var(--libro-lila)] transition-colors"
                         onClick={() => setCotizando(plan.id)}
                       >
                         {t.planes.ctaCotizar}
                       </Button>
                       <Button
-                        className="w-full rounded-xl py-5 font-bold text-sm bg-[#111111] hover:bg-[#111111]/90 text-white transition-colors gap-1.5 shadow-lg"
+                        className="w-full rounded-xl py-5 font-bold text-sm bg-[var(--libro-tapa)] hover:bg-[var(--libro-canto)] text-white transition-colors gap-1.5 shadow-lg"
                         onClick={() => onOpenAuth?.('register')}
                       >
                         {t.planes.ctaRegistrarse}
@@ -477,7 +474,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
               </div>
               <button
                 onClick={() => onOpenAuth?.('register')}
-                className="shrink-0 bg-[#111111] hover:bg-[#111111]/90 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-md transition-colors whitespace-nowrap"
+                className="shrink-0 bg-[var(--libro-tapa)] hover:bg-[var(--libro-canto)] text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-md transition-colors whitespace-nowrap"
               >
                 {t.englishForYou.accessCta}
               </button>
@@ -555,7 +552,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
                       {/* CTA */}
                       <button
                         onClick={() => onOpenAuth?.('register')}
-                        className="mt-auto w-full rounded-xl bg-[#111111] hover:bg-[#111111]/90 text-white font-semibold text-sm py-2.5 shadow-sm hover:shadow-md transition-colors flex items-center justify-center gap-1.5"
+                        className="mt-auto w-full rounded-xl bg-[var(--libro-tapa)] hover:bg-[var(--libro-canto)] text-white font-semibold text-sm py-2.5 shadow-sm hover:shadow-md transition-colors flex items-center justify-center gap-1.5"
                       >
                         <Lock className="w-3.5 h-3.5" />
                         {t.englishForYou.unlockCta}
@@ -570,7 +567,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
             <motion.div variants={staggerItem} className="text-center mt-8">
               <button
                 onClick={() => onOpenAuth?.('register')}
-                className="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#111111]/90 text-white font-extrabold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg transition-colors"
+                className="inline-flex items-center gap-2 bg-[var(--libro-tapa)] hover:bg-[var(--libro-canto)] text-white font-extrabold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg transition-colors"
               >
                 {t.englishForYou.finalCta}
                 <ChevronRight className="w-5 h-5" />
@@ -658,9 +655,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
 
       {/* ── CTA FINAL ── */}
       <section className="py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-purple-700 to-black" />
-        <div className="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-[var(--libro-tapa)]" />
         <div className="container mx-auto px-4 relative z-10 text-center">
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
@@ -675,7 +670,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
             </motion.p>
             <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg"
-                className="bg-[#111111] hover:bg-[#111111]/90 text-white rounded-full font-bold px-10 py-6 text-lg shadow-lg transition-colors"
+                className="bg-white hover:bg-[var(--libro-lila)] text-[var(--libro-tapa)] rounded-full font-bold px-10 py-6 text-lg shadow-lg transition-colors"
                 onClick={() => onOpenAuth?.('register')}
               >
                 {t.ctaFinal.register}
@@ -702,6 +697,7 @@ export default function EnglishProgram({ onOpenAuth, isLoggedIn, moduleId = 'adu
         onRegistrarse={() => onOpenAuth?.('register')}
       />
 
+      </PaginaLibro>
     </Layout>
   );
 }

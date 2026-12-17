@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Layout } from '@/components/Layout';
+import PaginaLibro from '@/components/PaginaLibro';
 import { Button } from '@/components/ui/button';
+import { Target } from 'lucide-react';
 import LevelQuiz from '@/components/LevelQuiz';
 import type { AuthModal } from '@/lib/index';
 import { useLanguage } from '@/lib/language';
@@ -42,8 +44,7 @@ export default function LevelTest({ onOpenAuth, isLoggedIn }: LevelTestProps) {
 
   return (
     <Layout onOpenAuth={onOpenAuth} isLoggedIn={isLoggedIn} navMode="back">
-
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-violet-50 to-purple-50/60 pointer-events-none" />
+      <PaginaLibro>
 
       <section className="py-16 sm:py-24">
         <div className="container mx-auto px-4">
@@ -52,10 +53,10 @@ export default function LevelTest({ onOpenAuth, isLoggedIn }: LevelTestProps) {
             initial="hidden" animate="visible" variants={stagger}
           >
             <motion.div variants={fadeUp}
-              className="rounded-3xl bg-gradient-to-br from-violet-600 via-purple-600 to-primary p-1 shadow-xl shadow-purple-200"
+              className="rounded-[var(--libro-radio-tarjeta)] bg-[var(--libro-tapa)] p-1"
             >
-              <div className="rounded-[22px] bg-background/95 backdrop-blur px-6 sm:px-8 py-10 text-center">
-                <div className="text-5xl mb-4">🎯</div>
+              <div className="rounded-[calc(var(--libro-radio-tarjeta)-4px)] bg-white px-6 sm:px-8 py-10 text-center">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-[var(--libro-radio-control)] bg-[var(--libro-lila)] text-[var(--libro-tapa)]"><Target className="h-8 w-8" strokeWidth={1.9} aria-hidden="true" /></div>
                 <h1 className="text-2xl md:text-3xl font-extrabold mb-3">
                   {t.nivelTest.title}
                 </h1>
@@ -77,7 +78,7 @@ export default function LevelTest({ onOpenAuth, isLoggedIn }: LevelTestProps) {
 
                 <Button
                   size="lg"
-                  className="bg-[#111111] hover:bg-[#111111]/90 text-white rounded-full px-10 py-6 font-extrabold text-base shadow-lg transition-colors gap-2"
+                  className="bg-[var(--libro-tapa)] hover:bg-[var(--libro-canto)] text-white rounded-full px-10 py-6 font-extrabold text-base shadow-lg transition-colors gap-2"
                   onClick={() => setQuizOpen(true)}
                 >
                   {t.nivelTest.cta}
@@ -94,6 +95,7 @@ export default function LevelTest({ onOpenAuth, isLoggedIn }: LevelTestProps) {
         onRegister={() => onOpenAuth?.('register')}
       />
 
+      </PaginaLibro>
     </Layout>
   );
 }

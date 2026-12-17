@@ -2,8 +2,9 @@
 import { motion } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import PaginaLibro from '@/components/PaginaLibro';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { ChevronRight, ChevronLeft, GraduationCap, Backpack, Shapes } from 'lucide-react';
 import { ROUTE_PATHS } from '@/lib/index';
 import type { AuthModal } from '@/lib/index';
 import { useLanguage } from '@/lib/language';
@@ -23,14 +24,14 @@ interface EnglishHubProps {
   isLoggedIn?: boolean;
 }
 
-// Los 3 módulos de inglés, en el orden en que se muestran. Mismo sistema de
-// diseño que las tarjetas del inicio (Home.tsx): misma tarjeta, solo cambian
-// emoji, texto y ruta. Cada uno tiene su propia página para poder compartir
-// el enlace directo.
+// Los 3 módulos de inglés, en el orden en que se muestran. Cada uno tiene su
+// propia página para poder compartir el enlace directo. El icono es un trazo
+// de lucide y no un emoji: los emoji cambian de cara según el sistema y en
+// Windows se ven distintos a como se diseñaron.
 const MODULES_STYLE = [
-  { id: 'adults', emoji: '🎓', route: ROUTE_PATHS.ENGLISH_ADULTS },
-  { id: 'teens', emoji: '🧑', route: ROUTE_PATHS.ENGLISH_TEENS },
-  { id: 'kids', emoji: '🧒', route: ROUTE_PATHS.ENGLISH_KIDS },
+  { id: 'adults', Icono: GraduationCap, route: ROUTE_PATHS.ENGLISH_ADULTS },
+  { id: 'teens', Icono: Backpack, route: ROUTE_PATHS.ENGLISH_TEENS },
+  { id: 'kids', Icono: Shapes, route: ROUTE_PATHS.ENGLISH_KIDS },
 ];
 
 export default function EnglishHub({ onOpenAuth }: EnglishHubProps) {
@@ -42,83 +43,80 @@ export default function EnglishHub({ onOpenAuth }: EnglishHubProps) {
 
   return (
     <Layout onOpenAuth={onOpenAuth} navMode="minimal">
+      <PaginaLibro>
 
-      {/* PAGE BG */}
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-purple-50 via-violet-50/60 to-background pointer-events-none" />
-
-      {/* ── HERO ── */}
-      <section className="relative overflow-hidden py-16 sm:py-24 md:py-28">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-900 via-purple-800 to-primary" />
-        <div className="absolute top-0 left-0 w-[300px] sm:w-[550px] h-[300px] sm:h-[550px] bg-violet-400/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-[250px] sm:w-[450px] h-[250px] sm:h-[450px] bg-white/10 rounded-full blur-3xl" />
-
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            className="max-w-3xl mx-auto text-center"
-            initial="hidden" animate="visible" variants={staggerContainer}
-          >
-            <motion.div variants={staggerItem} className="mb-5 sm:mb-7">
-              <span className="inline-flex items-center gap-2 bg-white/10 text-white/90 text-xs sm:text-sm font-bold px-4 sm:px-5 py-2 rounded-full border border-white/20 backdrop-blur">
-                {h.badge}
-              </span>
-            </motion.div>
-            <motion.h1
-              variants={staggerItem}
-              className="text-4xl sm:text-6xl md:text-7xl font-black text-white leading-none tracking-tight"
+        {/* ── ENCABEZADO ──
+            Plano y en lila, como las hojas del libro: sin degradado ni
+            manchas desenfocadas. */}
+        <section className="bg-[var(--libro-lila)] py-10 sm:py-16 md:py-20">
+          <div className="container mx-auto px-4">
+            <motion.div
+              className="max-w-3xl mx-auto text-center"
+              initial="hidden" animate="visible" variants={staggerContainer}
             >
-              {h.title}
-            </motion.h1>
-            <motion.p variants={staggerItem} className="text-base sm:text-xl text-white/80 max-w-xl mx-auto mt-5 sm:mt-6">
-              {h.subtitle}
-            </motion.p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── TARJETAS DE MÓDULO ── */}
-      <section className="py-12 sm:py-16 -mt-8 sm:-mt-12 relative z-10">
-        <div className="container mx-auto px-4">
-          <motion.div
-            className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-            initial="hidden" animate="visible" variants={staggerContainer}
-          >
-            {MODULES.map((m) => (
-              <motion.div
-                key={m.id}
-                variants={staggerItem}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                onClick={() => navigate(m.route)}
-                className="relative cursor-pointer bg-white border border-[#E5E7EB] rounded-3xl p-6 sm:p-8 shadow-lg hover:shadow-2xl transition-all flex flex-col overflow-hidden"
-              >
-                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-[#4C1D95] flex items-center justify-center text-3xl sm:text-4xl shadow-lg mb-5">
-                  {m.emoji}
-                </div>
-                <h2 className="relative text-xl sm:text-2xl font-black text-foreground leading-tight">{m.title}</h2>
-                <p className="relative text-sm font-semibold text-muted-foreground mb-3">{m.subtitle}</p>
-                <p className="relative text-sm sm:text-base text-muted-foreground leading-relaxed flex-1 mb-6">{m.desc}</p>
-                <Button
-                  className="relative w-full rounded-xl py-5 sm:py-6 font-bold text-sm sm:text-base bg-[#111111] hover:bg-[#111111]/90 text-white transition-colors gap-2 shadow-lg"
-                  onClick={(e) => { e.stopPropagation(); navigate(m.route); }}
-                >
-                  {h.cta}
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
+              <motion.div variants={staggerItem} className="mb-4 sm:mb-6">
+                <span className="inline-flex items-center gap-2 bg-[var(--libro-tapa)] text-white text-sm font-bold px-4 sm:px-5 py-2 rounded-full">
+                  {h.badge}
+                </span>
               </motion.div>
-            ))}
-          </motion.div>
-
-          <div className="max-w-6xl mx-auto mt-10 text-center">
-            <Link
-              to={ROUTE_PATHS.HOME}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              {lang === 'en' ? 'Back to home' : 'Volver al inicio'}
-            </Link>
+              <motion.h1
+                variants={staggerItem}
+                className="text-4xl sm:text-6xl md:text-7xl font-semibold text-[var(--libro-tinta)] leading-[1.05]"
+              >
+                {h.title}
+              </motion.h1>
+              <motion.p variants={staggerItem} className="text-base sm:text-xl text-[var(--libro-tinta-suave)] max-w-xl mx-auto mt-4 sm:mt-6">
+                {h.subtitle}
+              </motion.p>
+            </motion.div>
           </div>
-        </div>
-      </section>
+        </section>
 
+        {/* ── TARJETAS DE MÓDULO ── */}
+        <section className="py-8 sm:py-14">
+          <div className="container mx-auto px-4">
+            <motion.div
+              className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
+              initial="hidden" animate="visible" variants={staggerContainer}
+            >
+              {MODULES.map((m) => (
+                <motion.div
+                  key={m.id}
+                  variants={staggerItem}
+                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                  onClick={() => navigate(m.route)}
+                  className="cursor-pointer bg-[var(--libro-lila)] rounded-[var(--libro-radio-tarjeta)] p-5 sm:p-7 flex flex-col"
+                >
+                  <div className="w-14 h-14 rounded-[var(--libro-radio-control)] bg-[var(--libro-tapa)] text-white flex items-center justify-center mb-4">
+                    <m.Icono className="w-7 h-7" strokeWidth={1.9} aria-hidden="true" />
+                  </div>
+                  <h2 className="text-2xl font-semibold text-[var(--libro-tinta)] leading-tight">{m.title}</h2>
+                  <p className="text-base font-semibold italic text-[var(--libro-tapa)] mb-3">{m.subtitle}</p>
+                  <p className="text-base text-[var(--libro-tinta-suave)] leading-relaxed flex-1 mb-6">{m.desc}</p>
+                  <Button
+                    className="w-full min-h-11 rounded-full font-bold text-base bg-[var(--libro-tapa)] hover:bg-[var(--libro-canto)] text-white transition-colors gap-2"
+                    onClick={(e) => { e.stopPropagation(); navigate(m.route); }}
+                  >
+                    {h.cta}
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            <div className="max-w-6xl mx-auto mt-8 text-center">
+              <Link
+                to={ROUTE_PATHS.HOME}
+                className="inline-flex items-center gap-1 min-h-11 text-base font-semibold text-[var(--libro-tinta-suave)] hover:text-[var(--libro-tapa)] transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                {lang === 'en' ? 'Back to home' : 'Volver al inicio'}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+      </PaginaLibro>
     </Layout>
   );
 }
