@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -361,4 +361,76 @@
   ::-webkit-scrollbar-thumb {
     @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/40;
   }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   LA MARCA DEL LIBRO — una sola fuente de verdad
+   Estos tokens los usan el libro del inicio (public/libro.css) y las páginas
+   sueltas (/ingles, /espanol, /nivel-ingles, los tres programas), para que al
+   pasar de una a otra no cambie ni el morado, ni la letra, ni la esquina.
+   Para cambiar la marca se cambia aquí y en ningún otro sitio.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --libro-tapa: #6d28d9;
+  --libro-canto: #5b21b6;
+  --libro-hoja: #ffffff;
+  --libro-lila: #f3edff;
+  --libro-lila-hondo: #e7dcff;
+  --libro-tinta: #1a1033;
+  --libro-tinta-suave: #3f3357;
+  --libro-ambar: #ffc95c;
+
+  --libro-fuente-titulo: "Baloo 2", system-ui, sans-serif;
+  --libro-fuente-texto: "Nunito", system-ui, sans-serif;
+
+  /* Cuatro esquinas y no quince: tapa, hoja, tarjeta y control. */
+  --libro-radio-tapa: 26px;
+  --libro-radio-hoja: 16px;
+  --libro-radio-tarjeta: 20px;
+  --libro-radio-control: 12px;
+  --libro-radio-pastilla: 999px;
+
+  /* Seis tamaños de letra y no veinte. Ninguno baja de 14px: lo más pequeño
+     que se lee en el libro es una nota al pie, y se lee. */
+  --libro-t-titulo: clamp(26px, 3.4vw, 46px);     /* titular de hoja */
+  --libro-t-subtitulo: clamp(20px, 2vw, 26px);    /* título de tarjeta */
+  --libro-t-cifra: clamp(32px, 3vw, 46px);       /* precios y cifras del temario */
+  --libro-t-lema: clamp(15px, 1.3vw, 18px);       /* bajada de hoja, opciones, preguntas */
+  --libro-t-cuerpo: clamp(14.5px, 1.15vw, 16.5px);/* texto corrido */
+  --libro-t-chico: 14px;                          /* etiquetas y notas al pie */
+}
+
+/* El marco de las páginas sueltas: la misma tapa morada y la misma hoja
+   blanca del libro, pero con la hoja creciendo hacia abajo porque estas
+   páginas sí son de leer bajando. Va dentro del Layout, así que la cabecera
+   y el pie de la web siguen siendo los de siempre. */
+.pagina-libro {
+  padding: 6px;
+  background: linear-gradient(180deg, var(--libro-lila) 0%, #fff 70%);
+  font-family: var(--libro-fuente-texto);
+  color: var(--libro-tinta);
+}
+.pagina-libro__tapa {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 8px;
+  background: var(--libro-tapa);
+  border-radius: var(--libro-radio-tapa);
+  /* El canto de hojas de abajo, como en el libro. */
+  box-shadow: 0 6px 0 -1px var(--libro-canto), 0 10px 0 -3px var(--libro-lila-hondo);
+}
+.pagina-libro__hoja {
+  background: var(--libro-hoja);
+  border-radius: var(--libro-radio-hoja);
+  /* clip y no hidden: recorta lo que se sale pero no crea un contenedor de
+     scroll, así que nada de dentro deja de poder quedarse pegado. */
+  overflow-x: clip;
+}
+.pagina-libro :is(h1, h2, h3, h4) {
+  font-family: var(--libro-fuente-titulo);
+  letter-spacing: -0.01em;
+}
+@media (min-width: 900px) {
+  .pagina-libro { padding: clamp(10px, 1.4vw, 22px); }
+  .pagina-libro__tapa { padding: 14px; }
 }

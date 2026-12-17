@@ -127,24 +127,22 @@ const SEPARADORES = [
 function InicioIzquierda({ lang, aPlanes }) {
   return (
     <>
-      <p className="aviso">
-        <span className="aviso__icono" aria-hidden="true">★</span>
-        {t(['25% de descuento en tu primer mes', '25% off your first month'], lang)}
-      </p>
-
-      <h2>
-        {t(['Bienvenido/a / ', 'Welcome / '], lang)}
-        <em className="trazo">{t(['Welcome', 'Bienvenido/a'], lang)}</em>
-      </h2>
-      <p className="hoja__lema">
-        {t(['Aprende un nuevo idioma desde ya', 'Start a new language today'], lang)}
-      </p>
-
-      {/* El pie de la hoja es una rejilla de dos columnas: el personaje a la
-          izquierda y, a su lado, lo que se dice. Antes el personaje iba en
-          posición absoluta y dejaba un agujero a su lado; así cada cosa
-          ocupa su sitio y la hoja se lee entera. */}
+      {/* Tres piezas en una sola rejilla: el saludo, el personaje y lo que se
+          dice. En el teléfono el personaje va al lado del saludo (arriba, donde
+          se ve); en pantalla grande se queda abajo a la izquierda y crece hasta
+          llenar la hoja. El 25% se dice una vez, dentro de la tarjeta: antes
+          había una pastilla ancha y una tarjeta que decían lo mismo. */}
       <div className="bienvenida">
+        <div className="bienvenida__saludo">
+          <h2>
+            {t(['Bienvenido/a / ', 'Welcome / '], lang)}
+            <em className="trazo">{t(['Welcome', 'Bienvenido/a'], lang)}</em>
+          </h2>
+          <p className="hoja__lema">
+            {t(['Aprende un nuevo idioma desde ya', 'Start a new language today'], lang)}
+          </p>
+        </div>
+
         <img
           className="personaje"
           src="/ilustraciones/cierre.webp"
@@ -156,25 +154,23 @@ function InicioIzquierda({ lang, aPlanes }) {
           ], lang)}
         />
 
-        <div className="bienvenida__dicho">
-          <div className="temporada">
-            <h3>{t(['¡Felices fiestas desde BLANG!', 'Happy holidays from BLANG!'], lang)}</h3>
-            <p>
-              {t(['Empieza el año hablando otro idioma: ', 'Start the year speaking another language: '], lang)}
-              <mark>{t(['25% de descuento', '25% off'], lang)}</mark>
-              {t([' en tu primer mes.', ' your first month.'], lang)}
-            </p>
-            <button type="button" className="bt bt--lleno" onClick={aPlanes}>
-              {t(['Ver precios', 'See pricing'], lang)}
-              <span aria-hidden="true">›</span>
-            </button>
-          </div>
-
-          <p className="firma">
-            <b>BLANG Academy</b>
-            <span>Speak Up and Stand Out with BLANG</span>
+        <div className="temporada">
+          <p className="temporada__sello">
+            <span aria-hidden="true">★</span>
+            {t(['25% de descuento en tu primer mes', '25% off your first month'], lang)}
           </p>
+          <h3>{t(['¡Felices fiestas desde BLANG!', 'Happy holidays from BLANG!'], lang)}</h3>
+          <p>{t(['Empieza el año hablando otro idioma.', 'Start the year speaking another language.'], lang)}</p>
+          <button type="button" className="bt bt--lleno" onClick={aPlanes}>
+            {t(['Ver precios', 'See pricing'], lang)}
+            <span aria-hidden="true">›</span>
+          </button>
         </div>
+
+        <p className="firma">
+          <b>BLANG Academy</b>
+          <span>Speak Up and Stand Out with BLANG</span>
+        </p>
       </div>
     </>
   );
@@ -431,7 +427,7 @@ function PlanesIzquierda({ lang, crearCuenta }) {
           'All five courses, A1 to C1, with the AI practice included.'], lang)}
       </p>
 
-      <div className="plan">
+      <div className="plan plan--hoja">
         <p className="plan__precio">
           <b>{formatCOP(MENSUAL.cop)} COP</b>
           <span>{t([`al mes · unos ${MENSUAL.usd} USD`, `a month · about ${MENSUAL.usd} USD`], lang)}</span>
@@ -508,6 +504,19 @@ function PlanesDerecha({ lang }) {
             <span>Spanish for Foreigners</span>
           </button>
         </div>
+
+        {/* El profesor entre las dos puertas: la ilustración que faltaba por
+            usar. Llena lo que queda de hoja bajo las dos opciones. */}
+        <img
+          className="dibujo dibujo--llena"
+          src="/ilustraciones/dos-idiomas.webp"
+          width="820"
+          height="820"
+          alt={t([
+            'El profesor de BLANG entre dos puertas, una para inglés y otra para español',
+            'The BLANG teacher between two doors, one for English and one for Spanish',
+          ], lang)}
+        />
       </>
     );
   }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import PaginaLibro from '@/components/PaginaLibro';
 import { Button } from '@/components/ui/button';
 import { PlanEspanolModal } from '@/components/PlanEspanolModal';
 import { ROUTE_PATHS } from '@/lib/index';
@@ -93,9 +94,7 @@ export default function SpanishProgram({ onOpenAuth, isLoggedIn }: SpanishProgra
 
   return (
     <Layout onOpenAuth={onOpenAuth} navMode="back">
-
-      {/* PAGE BG */}
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-violet-50 via-purple-50/60 to-background pointer-events-none" />
+      <PaginaLibro>
 
       {/* ── ENCABEZADO ── */}
       <section className="pt-12 sm:pt-16 pb-4">
@@ -126,9 +125,7 @@ export default function SpanishProgram({ onOpenAuth, isLoggedIn }: SpanishProgra
 
       {/* ── ARMA TU PLAN — PRIMER BLOQUE DE CONTENIDO ── */}
       <section className="py-10 sm:py-16 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-50 via-purple-50 to-neutral-100" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-violet-300/15 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-purple-300/15 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-[var(--libro-lila)]" />
 
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -170,9 +167,7 @@ export default function SpanishProgram({ onOpenAuth, isLoggedIn }: SpanishProgra
 
               {/* Columna derecha: tarjeta precio + CTA a "Arma tu plan" */}
               <motion.div variants={staggerItem} className="flex flex-col gap-4 sm:gap-6">
-                <div className="relative bg-gradient-to-br from-violet-500 via-violet-700 to-purple-700 rounded-3xl p-5 sm:p-8 text-white shadow-2xl shadow-violet-500/30 overflow-hidden">
-                  <div className="absolute -top-6 -right-6 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
-                  <div className="absolute -bottom-6 -left-6 w-24 h-24 bg-white/10 rounded-full blur-xl" />
+                <div className="relative bg-[var(--libro-tapa)] rounded-[var(--libro-radio-tarjeta)] p-5 sm:p-8 text-white overflow-hidden">
 
                   <div className="relative z-10">
                     <div className="flex items-center gap-3 mb-4 sm:mb-6">
@@ -196,7 +191,7 @@ export default function SpanishProgram({ onOpenAuth, isLoggedIn }: SpanishProgra
                     <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                       <Button
                         size="lg"
-                        className="flex-1 bg-[#111111] hover:bg-[#111111]/90 text-white font-extrabold text-sm sm:text-base py-5 sm:py-6 rounded-2xl shadow-xl transition-colors active:scale-[0.98]"
+                        className="flex-1 bg-white hover:bg-[var(--libro-lila)] text-[var(--libro-tapa)] font-extrabold text-sm sm:text-base py-5 sm:py-6 rounded-2xl shadow-xl transition-colors active:scale-[0.98]"
                         onClick={() => setShowPlanModal(true)}
                       >
                         {t.armaTuPlan.priceCard.cta}
@@ -290,9 +285,7 @@ export default function SpanishProgram({ onOpenAuth, isLoggedIn }: SpanishProgra
 
       {/* ── CTA FINAL ── */}
       <section className="py-16 sm:py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-500 via-violet-700 to-purple-700" />
-        <div className="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-[var(--libro-tapa)]" />
         <div className="container mx-auto px-4 relative z-10 text-center">
           <motion.div
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
@@ -308,7 +301,7 @@ export default function SpanishProgram({ onOpenAuth, isLoggedIn }: SpanishProgra
             <motion.div variants={fadeUp}>
               <Button
                 size="lg"
-                className="bg-[#111111] hover:bg-[#111111]/90 text-white rounded-full font-bold px-10 py-6 text-lg shadow-lg transition-colors"
+                className="bg-white hover:bg-[var(--libro-lila)] text-[var(--libro-tapa)] rounded-full font-bold px-10 py-6 text-lg shadow-lg transition-colors"
                 onClick={contactWhatsApp}
               >
                 {t.ctaFinal.cta}
@@ -321,6 +314,7 @@ export default function SpanishProgram({ onOpenAuth, isLoggedIn }: SpanishProgra
       {/* ── MODAL: ARMA TU PLAN — ESPAÑOL PARA EXTRANJEROS (Parte 17, público sin login — Parte 17b) ── */}
       <PlanEspanolModal open={showPlanModal} onClose={() => setShowPlanModal(false)} />
 
+      </PaginaLibro>
     </Layout>
   );
 }

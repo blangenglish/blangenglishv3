@@ -11,14 +11,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .libro {
-  --libro-tapa: #6d28d9;
-  --libro-canto: #5b21b6;
-  --libro-hoja: #ffffff;
-  --libro-lila: #f3edff;
-  --libro-lila-hondo: #e7dcff;
-  --libro-tinta: #1a1033;
-  --libro-tinta-suave: #3f3357;
-  --libro-ambar: #ffc95c;
+  /* Los colores, las letras y las esquinas (--libro-*) viven en src/index.css:
+     son los mismos de las páginas sueltas, así que no se repiten aquí. */
 
   min-height: 100vh;
   min-height: 100svh;
@@ -33,7 +27,7 @@
     radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--libro-tapa) 12%, transparent) 0%, transparent 55%),
     radial-gradient(100% 80% at 92% 10%, color-mix(in srgb, var(--libro-ambar) 26%, transparent) 0%, transparent 50%),
     linear-gradient(180deg, var(--libro-lila) 0%, #fff 70%);
-  font-family: var(--font-text, "Nunito", system-ui, sans-serif);
+  font-family: var(--libro-fuente-texto);
   color: var(--libro-tinta);
 }
 
@@ -45,7 +39,7 @@
   position: relative;
   width: min(1560px, 100%);
   background: var(--libro-tapa);
-  border-radius: 26px;
+  border-radius: var(--libro-radio-tapa);
   padding: 14px;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--libro-canto) 60%, transparent),
@@ -58,7 +52,7 @@
   position: absolute;
   left: 34px; right: 34px; bottom: -9px;
   height: 9px;
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 var(--libro-radio-hoja) var(--libro-radio-hoja);
   background: var(--libro-hoja);
   box-shadow:
     0 4px 0 -1px color-mix(in srgb, var(--libro-canto) 22%, #fff),
@@ -67,7 +61,7 @@
 
 .libro__hojas {
   background: var(--libro-hoja);
-  border-radius: 16px;
+  border-radius: var(--libro-radio-hoja);
   padding: clamp(16px, 2vw, 26px);
 }
 
@@ -116,11 +110,11 @@
   gap: 4px;
   padding: 14px 18px 16px;
   border: 0;
-  border-radius: 14px 14px 4px 4px;
+  border-radius: var(--libro-radio-control) var(--libro-radio-control) 4px 4px;
   background: var(--libro-lila);
   color: var(--libro-tapa);
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: 15px;
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-cuerpo);
   font-weight: 600;
   line-height: 1.15;
   text-align: center;
@@ -174,25 +168,9 @@
 
 /* ── Piezas de la hoja ────────────────────────────────────────────────── */
 
-/* El anuncio de arriba: pastilla morada ancha. */
-.aviso {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--libro-tapa);
-  color: #fff;
-  border-radius: 999px;
-  padding: 12px 26px;
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: clamp(17px, 1.5vw, 22px);
-  font-weight: 600;
-  line-height: 1.2;
-}
-.aviso__icono { font-size: 26px; line-height: 1; }
-
 .hoja h2 {
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: clamp(30px, 3.4vw, 46px);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-titulo);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.01em;
@@ -212,12 +190,12 @@
   left: -2%; right: -2%; bottom: -0.1em;
   height: 0.16em;
   background: var(--libro-ambar);
-  border-radius: 999px;
+  border-radius: var(--libro-radio-pastilla);
   transform: rotate(-0.8deg);
 }
 
 .hoja__lema {
-  font-size: clamp(15px, 1.3vw, 18px);
+  font-size: var(--libro-t-lema);
   color: var(--libro-tinta-suave);
   margin: 0;
 }
@@ -225,69 +203,67 @@
 /* La tarjeta de temporada: se quita sin tocar nada más. */
 .temporada {
   background: var(--libro-lila);
-  border-radius: 20px;
+  border-radius: var(--libro-radio-tarjeta);
   padding: clamp(16px, 1.8vw, 24px);
   display: grid;
   gap: 10px;
   justify-items: start;
 }
 .temporada h3 {
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: clamp(20px, 2vw, 26px);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-subtitulo);
   font-weight: 600;
   line-height: 1.15;
   margin: 0;
   color: var(--libro-tapa);
 }
-.temporada p { margin: 0; font-size: 15px; color: var(--libro-tinta-suave); }
+.temporada p { margin: 0; font-size: var(--libro-t-cuerpo); color: var(--libro-tinta-suave); }
 .temporada mark {
   background: var(--libro-ambar);
   color: #2a0b55;
-  border-radius: 6px;
+  border-radius: var(--libro-radio-control);
   padding: 0 6px;
   font-weight: 700;
 }
 
-/* El lema de la casa, abajo del todo. */
+/* El sello del 25%: dentro de la tarjeta, no en una pastilla aparte. */
+.temporada .temporada__sello {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--libro-tapa);
+  color: #fff;
+  border-radius: var(--libro-radio-pastilla);
+  padding: 6px 14px;
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-cuerpo);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* El lema de la casa: una línea tranquila bajo la tarjeta, no otra pastilla. */
 .firma {
-  margin-top: auto;
-  background: var(--libro-lila);
-  border-radius: 999px;
-  padding: 12px 24px;
+  margin: 0;
   display: grid;
   justify-items: center;
-  gap: 2px;
   text-align: center;
 }
 .firma b {
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: clamp(17px, 1.5vw, 21px);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-cuerpo);
   font-weight: 600;
   color: var(--libro-tapa);
 }
-.firma span { font-size: 14px; color: var(--libro-tinta-suave); font-style: italic; }
-
-/* El personaje, saliéndose de la hoja por la izquierda. */
-.personaje {
-  position: absolute;
-  /* Asoma por el canto de la hoja, pero no se escapa de la tapa: en la
-     referencia el personaje pisa el borde, no flota fuera del libro. */
-  left: clamp(-34px, -2.4vw, -18px);
-  bottom: -6px;
-  width: clamp(150px, 15vw, 215px);
-  height: auto;
-  pointer-events: none;
-  z-index: 1;
-}
+.firma span { font-size: var(--libro-t-chico); color: var(--libro-tinta-suave); font-style: italic; }
 
 /* Las tarjetas de programa: dibujo cuadrado, filete, y el texto al lado. */
 .programa {
   display: grid;
-  grid-template-columns: clamp(110px, 12vw, 160px) 1px 1fr;
+  grid-template-columns: clamp(110px, 12vw, 160px) 1px minmax(0, 1fr);
   gap: clamp(14px, 1.6vw, 22px);
   align-items: center;
   background: var(--libro-lila);
-  border-radius: 20px;
+  border-radius: var(--libro-radio-tarjeta);
   padding: clamp(14px, 1.6vw, 22px);
 }
 .programa__dibujo {
@@ -299,22 +275,22 @@
 .programa__filete { background: color-mix(in srgb, var(--libro-tapa) 22%, transparent); }
 .programa__texto { min-width: 0; display: grid; gap: 6px; justify-items: start; }
 .programa h3 {
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: clamp(20px, 2vw, 27px);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-subtitulo);
   font-weight: 600;
   line-height: 1.1;
   margin: 0;
 }
 .programa__sub {
-  font-size: 14.5px;
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: clamp(14px, 1.2vw, 17px);
+  font-size: var(--libro-t-cuerpo);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-cuerpo);
   font-weight: 600;
   font-style: italic;
   color: var(--libro-tapa);
   margin: 0;
 }
-.programa p { margin: 0; font-size: clamp(14.5px, 1.15vw, 16.5px); color: var(--libro-tinta-suave); line-height: 1.5; }
+.programa p { margin: 0; font-size: var(--libro-t-cuerpo); color: var(--libro-tinta-suave); line-height: 1.5; }
 
 /* Las chispas que acompañan al titular de la derecha. */
 .chispas { position: relative; }
@@ -336,10 +312,10 @@
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--libro-radio-pastilla);
   padding: 13px 26px;
-  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: clamp(15px, 1.3vw, 18px);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-lema);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -352,7 +328,8 @@
   color: var(--libro-tapa);
   box-shadow: inset 0 0 0 2px var(--libro-tapa);
   padding: 10px 22px;
-  font-size: clamp(14px, 1.1vw, 16px);
+  min-height: 44px; /* lo que se pulsa no baja de 44px, ni siquiera el botón de contorno */
+  font-size: var(--libro-t-cuerpo);
 }
 .bt--linea:hover { background: var(--libro-lila); transform: translateY(-2px); }
 .bt:active { transform: translateY(0); }
@@ -367,9 +344,9 @@
 
 @media (max-width: 899px) {
   .libro { padding: 8px; }
-  .libro__tapa { border-radius: 20px; padding: 9px; }
+  .libro__tapa { border-radius: var(--libro-radio-tarjeta); padding: 9px; }
   .libro__tapa::after { left: 22px; right: 22px; }
-  .libro__hojas { border-radius: 13px; padding: 14px; }
+  .libro__hojas { border-radius: var(--libro-radio-control); padding: 14px; }
 
   .libro__cabecera {
     margin: -14px -14px 0;
@@ -393,9 +370,9 @@
   .libro__seps::-webkit-scrollbar { display: none; }
   .sep {
     flex: 0 0 auto;
-    border-radius: 12px;
+    border-radius: var(--libro-radio-control);
     padding: 9px 14px;
-    font-size: 14px;
+    font-size: var(--libro-t-chico);
     grid-auto-flow: column;
     align-items: center;
     gap: 7px;
@@ -412,13 +389,7 @@
   .libro__lomo { display: none; }
   .hoja[data-fuera='si'] { display: none; }
 
-  .personaje {
-    position: static;
-    width: clamp(150px, 46vw, 220px);
-    margin: 0 auto;
-  }
-
-  .programa { grid-template-columns: 92px 1px 1fr; gap: 12px; }
+  .programa { grid-template-columns: 92px 1px minmax(0, 1fr); gap: 12px; }
 
   .chispas::before { left: -26px; }
   .chispas::after { right: -26px; }
@@ -436,7 +407,7 @@
   .paso {
     display: grid; place-items: center;
     width: 44px; height: 44px;
-    border: 0; border-radius: 999px;
+    border: 0; border-radius: var(--libro-radio-pastilla);
     background: var(--libro-lila);
     color: var(--libro-tapa);
     font-size: 20px;
@@ -444,7 +415,7 @@
   }
   .paso:disabled { opacity: 0.35; cursor: default; }
   .paso:not(:disabled):hover { background: var(--libro-lila-hondo); }
-  .libro__cuenta { font-size: 14px; color: var(--libro-tinta-suave); min-width: 72px; text-align: center; }
+  .libro__cuenta { font-size: var(--libro-t-chico); color: var(--libro-tinta-suave); min-width: 72px; text-align: center; }
 }
 
 /* El foco siempre se ve: es la única forma de usar el libro con el teclado. */
@@ -454,7 +425,7 @@
 .libro__logo:focus-visible {
   outline: 3px solid var(--libro-tapa);
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: var(--libro-radio-control);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -462,12 +433,7 @@
   .sep:hover, .bt:hover, .bt--linea:hover { transform: none; }
 }
 
-/* ── Hueco para el personaje ──────────────────────────────────────────────
-   Está abajo a la izquierda de la hoja, así que la tarjeta de temporada y la
-   firma se apartan para no quedar debajo de él. El aviso y el titular sí van
-   de lado a lado: quedan por encima de su cabeza. */
 @media (min-width: 900px) {
-  .temporada, .firma { margin-left: clamp(96px, 10vw, 150px); }
   /* El lomo se nota un poco más: es lo que hace que se lea como un pliegue. */
   .libro__lomo {
     background: linear-gradient(180deg,
@@ -503,9 +469,9 @@
   gap: 12px;
   align-items: start;
   padding: 11px 14px;
-  border-radius: 13px;
+  border-radius: var(--libro-radio-control);
   background: var(--libro-lila);
-  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  font-size: var(--libro-t-cuerpo);
   line-height: 1.45;
   color: var(--libro-tinta-suave);
 }
@@ -513,39 +479,41 @@
   display: grid;
   place-items: center;
   height: 28px;
-  border-radius: 9px;
+  border-radius: var(--libro-radio-control);
   background: var(--libro-tapa);
   color: #fff;
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--libro-t-chico);
   letter-spacing: 0.01em;
 }
 
-/* Las dos cifras del temario, al pie de la escalera. */
+/* Las dos cifras del temario. Son lo único macizo de la hoja: la escalera son
+   filas lila, así que dos bloques morados con el número grande dan el golpe de
+   vista que le faltaba a la hoja y rompen el ritmo de «fila, fila, fila». */
 .cifras {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  margin: 14px 0 0;
+  margin: 10px 0 0;
 }
 .cifras > div {
-  padding: 12px 14px;
-  border-radius: 13px;
-  border: 1.5px solid var(--libro-lila-hondo);
+  padding: 10px 16px;
+  border-radius: var(--libro-radio-tarjeta);
+  background: var(--libro-tapa);
+  color: #fff;
 }
 .cifras dt {
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 700;
-  font-size: clamp(26px, 2.4vw, 34px);
+  font-size: var(--libro-t-cifra);
   line-height: 1;
-  color: var(--libro-tapa);
 }
 .cifras dd {
-  margin: 4px 0 0;
-  font-size: 13.5px;
+  margin: 6px 0 0;
+  font-size: var(--libro-t-chico);
   line-height: 1.35;
-  color: var(--libro-tinta-suave);
+  color: var(--libro-lila);
 }
 
 /* Los cinco pasos de una unidad. El número es el que lleva el orden. */
@@ -562,7 +530,7 @@
   grid-template-columns: 30px 1fr;
   gap: 12px;
   align-items: start;
-  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  font-size: var(--libro-t-cuerpo);
   line-height: 1.45;
   color: var(--libro-tinta-suave);
 }
@@ -574,22 +542,22 @@
   border-radius: 50%;
   background: var(--libro-lila-hondo);
   color: var(--libro-tapa);
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--libro-t-chico);
 }
 .receta b {
   display: block;
   color: var(--libro-tinta);
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--libro-t-cuerpo);
 }
 
 /* La tarjeta de un plan: el precio grande, lo que incluye, y el botón. */
 .plan {
   padding: clamp(16px, 1.6vw, 22px);
-  border-radius: 18px;
+  border-radius: var(--libro-radio-tarjeta);
   border: 1.5px solid var(--libro-lila-hondo);
   background: var(--libro-lila);
 }
@@ -600,14 +568,14 @@
   margin: 0 0 12px;
 }
 .plan__precio b {
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 700;
-  font-size: clamp(24px, 2.2vw, 31px);
+  font-size: var(--libro-t-cifra);
   line-height: 1.1;
   color: var(--libro-tapa);
 }
 .plan__precio span {
-  font-size: 14px;
+  font-size: var(--libro-t-chico);
   color: var(--libro-tinta-suave);
 }
 .plan__lista {
@@ -617,7 +585,7 @@
   margin: 0 0 12px;
   padding: 0;
   list-style: none;
-  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  font-size: var(--libro-t-cuerpo);
   line-height: 1.4;
   color: var(--libro-tinta-suave);
 }
@@ -641,14 +609,14 @@
 }
 .plan__otro {
   margin: 0 0 14px;
-  font-size: 13.5px;
+  font-size: var(--libro-t-chico);
   color: var(--libro-tinta-suave);
 }
 
 /* La nota al pie de una hoja: lo que matiza, no lo que vende. */
 .hoja__nota {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--libro-t-chico);
   line-height: 1.5;
   color: var(--libro-tinta-suave);
 }
@@ -666,37 +634,58 @@
 
 /* ═══ Revisión: hoja de bienvenida, selector por pasos y preguntas ══════ */
 
-/* El pie de la hoja de bienvenida. Dos columnas de verdad: el personaje y lo
-   que se dice. Antes el personaje flotaba en posición absoluta y dejaba un
-   agujero a su lado que no sabía llenar nadie. */
+/* ── La hoja de bienvenida ────────────────────────────────────────────────
+   Una rejilla de cuatro piezas con nombre: el saludo, el personaje, la tarjeta
+   del 25% y el lema. Primero el teléfono: el personaje va al lado del saludo,
+   arriba, y la tarjeta debajo a todo el ancho; el lema cierra. Así no queda un
+   hueco entre el saludo y la tarjeta, y el personaje no se corta por abajo. */
 .bienvenida {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.3fr);
-  gap: clamp(10px, 1.4vw, 20px);
+  grid-template-columns: minmax(0, 1fr) clamp(110px, 36vw, 150px);
+  grid-template-areas:
+    "saludo    personaje"
+    "temporada temporada"
+    "firma     firma";
   align-items: end;
-  margin-top: auto; /* se pega al pie, pase lo que pase arriba */
+  /* El alto que sobra se reparte fuera del bloque, no entre sus filas: así
+     no se abre un hueco entre el saludo y la tarjeta. */
+  align-content: center;
+  gap: 10px 12px;
 }
-.bienvenida__dicho {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 1.4vw, 16px);
-  min-width: 0;
-}
-/* El personaje ya no es absoluto: es una celda. Sigue asomando por el canto
-   de la hoja, pero con un margen negativo que la rejilla sí entiende. */
-.personaje {
-  position: static;
-  display: block;
-  width: calc(100% + clamp(16px, 2vw, 34px));
-  max-width: none;
-  height: auto;
-  margin-left: calc(-1 * clamp(16px, 2vw, 34px));
-  align-self: end;
-}
-/* Ya no hacen falta: la rejilla aparta por sí sola lo que antes se apartaba
-   a mano para no quedar debajo del personaje. */
+.bienvenida__saludo { grid-area: saludo; display: grid; gap: 8px; align-self: center; min-width: 0; }
+.bienvenida .personaje { grid-area: personaje; display: block; width: 100%; max-width: none; height: auto; }
+.bienvenida .temporada { grid-area: temporada; }
+.bienvenida .firma { grid-area: firma; }
+
+/* En pantalla grande: el saludo arriba, la tarjeta debajo a todo el ancho y,
+   al pie, el personaje —que crece hasta llenar lo que queda y asoma por el
+   canto— con el lema a su lado. La hoja se llena de arriba abajo sin huecos. */
 @media (min-width: 900px) {
-  .temporada, .firma { margin-left: 0; }
+  .bienvenida {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "saludo    saludo"
+      "temporada temporada"
+      "personaje firma";
+    align-content: stretch;
+    gap: clamp(12px, 1.6vw, 22px) clamp(10px, 1.4vw, 20px);
+  }
+  .bienvenida__saludo { align-self: start; }
+  .bienvenida .personaje {
+    align-self: stretch;
+    /* Su tamaño natural no cuenta para el alto de la hoja: ocupa el hueco que
+       dejan la tarjeta y el saludo, en vez de empujar el libro hacia abajo. */
+    height: 0;
+    min-height: 100%;
+    width: calc(100% + clamp(16px, 2vw, 34px));
+    margin-left: calc(-1 * clamp(16px, 2vw, 34px));
+    object-fit: contain;
+    object-position: left bottom;
+  }
+  .bienvenida .firma { align-self: center; }
 }
 
 /* Las tarjetas que se eligen en «arma tu plan». */
@@ -711,7 +700,7 @@
   text-align: left;
   padding: clamp(13px, 1.4vw, 18px) clamp(15px, 1.6vw, 20px);
   border: 2px solid var(--libro-lila-hondo);
-  border-radius: 15px;
+  border-radius: var(--libro-radio-control);
   background: var(--libro-lila);
   color: var(--libro-tinta);
   font: inherit;
@@ -719,12 +708,12 @@
   transition: border-color .15s, transform .15s, background .15s;
 }
 .opcion b {
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 600;
-  font-size: clamp(16px, 1.35vw, 19px);
+  font-size: var(--libro-t-lema);
   line-height: 1.2;
 }
-.opcion span { font-size: 14px; color: var(--libro-tinta-suave); }
+.opcion span { font-size: var(--libro-t-chico); color: var(--libro-tinta-suave); }
 .opcion:hover { border-color: var(--libro-tapa); background: var(--libro-lila-hondo); transform: translateY(-2px); }
 
 /* El enlace de volver un paso atrás. */
@@ -740,7 +729,7 @@
   color: var(--libro-tapa);
   font: inherit;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--libro-t-chico);
   cursor: pointer;
 }
 .volver:hover { text-decoration: underline; }
@@ -753,7 +742,7 @@
 }
 .mando { display: grid; gap: 7px; }
 .mando__nombre {
-  font-size: 13.5px;
+  font-size: var(--libro-t-chico);
   font-weight: 700;
   color: var(--libro-tinta-suave);
 }
@@ -761,13 +750,13 @@
 .ficha {
   width: 44px; height: 44px;
   border: 2px solid var(--libro-lila-hondo);
-  border-radius: 12px;
+  border-radius: var(--libro-radio-control);
   background: #fff;
   color: var(--libro-tinta);
   font: inherit;
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--libro-t-lema);
   cursor: pointer;
   transition: background .15s, border-color .15s, color .15s;
 }
@@ -790,9 +779,9 @@
   padding: 11px 0;
   cursor: pointer;
   list-style: none;
-  font-family: var(--font-display, "Baloo 2"), system-ui, sans-serif;
+  font-family: var(--libro-fuente-titulo);
   font-weight: 600;
-  font-size: clamp(15px, 1.2vw, 16.5px);
+  font-size: var(--libro-t-lema);
   color: var(--libro-tinta);
 }
 .duda summary::-webkit-details-marker { display: none; }
@@ -812,7 +801,7 @@
 .duda summary:hover { color: var(--libro-tapa); }
 .duda p {
   margin: 0 0 12px 21px;
-  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  font-size: var(--libro-t-cuerpo);
   line-height: 1.5;
   color: var(--libro-tinta-suave);
 }
@@ -831,8 +820,6 @@
 .centrado .hoja__lema { max-width: 34ch; }
 
 @media (max-width: 899px) {
-  .bienvenida { grid-template-columns: 1fr; }
-  .personaje { width: 62%; margin: 0 auto; order: 2; }
   .mandos { grid-template-columns: 1fr; }
 }
 
@@ -853,7 +840,7 @@
 .dudas::-webkit-scrollbar-track { background: transparent; }
 .dudas::-webkit-scrollbar-thumb {
   background: var(--libro-lila-hondo);
-  border-radius: 99px;
+  border-radius: var(--libro-radio-pastilla);
 }
 .dudas::-webkit-scrollbar-thumb:hover { background: var(--libro-tapa); }
 
@@ -875,14 +862,12 @@
 
   /* El titular de hoja, un punto más corto: a 30 px ocupaba tres renglones
      en los enunciados largos y se comía media hoja. */
-  .hoja h2 { font-size: 26px; }
   .hoja { gap: 10px; }
 
   .libro__doble { margin-top: 10px; }
   .libro__pie { margin-top: 10px; padding-top: 9px; }
 
   .programa { padding: 12px; gap: 10px; }
-  .personaje { width: clamp(140px, 40vw, 190px); }
 
   .peldanos { gap: 8px; }
   .peldano { padding: 9px 12px; }
@@ -937,3 +922,86 @@
   /* La lista de preguntas ya no necesita su propio carril: rueda la hoja. */
   .dudas { max-height: none; overflow: visible; padding-right: 0; }
 }
+
+/* ═══ Planes: que las dos hojas se lean llenas ═══════════════════════════
+   La tarjeta del plan mensual ocupaba el 60% de la hoja y debajo no había
+   nada; la hoja derecha era dos filas pequeñas. Ahora la tarjeta se estira
+   hasta el pie con el precio en grande, y el profesor de las dos puertas llena
+   lo que queda bajo las dos opciones. */
+.plan--hoja .plan__precio b { font-size: var(--libro-t-cifra); }
+.plan--hoja .plan__lista { font-size: var(--libro-t-lema); }
+
+@media (min-width: 900px) {
+  .plan--hoja {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .plan--hoja .plan__precio { margin-bottom: 18px; }
+  .plan--hoja .plan__lista { gap: 12px; }
+  /* Lo que cierra la tarjeta —la otra opción y el botón— baja al pie. */
+  .plan--hoja .plan__otro { margin-top: auto; }
+  .plan--hoja .bt { align-self: flex-start; }
+}
+
+/* El dibujo que llena el resto de la hoja: ocupa lo que sobra y no empuja. */
+.dibujo--llena {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+@media (max-width: 899px) {
+  /* margin auto: se centra en el alto que sobra en vez de pegarse arriba. */
+  .dibujo--llena { flex: 0 0 auto; width: min(62%, 240px); min-height: 0; margin: auto; }
+}
+
+/* ═══ El teléfono, al dedo ═══════════════════════════════════════════════
+   Los marcapáginas medían 35px de alto y el logo 40: por debajo de los 44px
+   que pide un dedo. Y la tira se cortaba por la derecha sin avisar de que
+   se podía deslizar: ahora el borde se difumina, y el difuminado desaparece
+   al llegar al último marcapáginas. */
+@property --libro-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 22px;
+}
+@keyframes libro-seps-borde {
+  0%, 88% { --libro-fade: 22px; }
+  100% { --libro-fade: 0px; }
+}
+@media (max-width: 899px) {
+  .sep { min-height: 44px; }
+  .libro__logo { min-height: 44px; padding-top: 0; align-items: center; }
+  .libro__seps {
+    --libro-fade: 16px; /* sin animación de scroll: un difuminado discreto fijo */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--libro-fade)), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--libro-fade)), transparent);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 899px) {
+    .libro__seps {
+      animation: libro-seps-borde linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+
+/* En un teléfono estrecho (320px) el botón de contorno, con su letra de
+   cuerpo, no cabía en la columna de texto de la tarjeta: se aprieta el relleno
+   lateral en vez de dejar que se salga de la hoja. */
+@media (max-width: 899px) {
+  .bt--linea { padding-inline: 18px; }
+}
+
+/* A 320px, «hispanohablantes» —una sola palabra de 150px— no cabía junto al
+   dibujo y la hoja se podía arrastrar 5px de lado. Se estrecha el dibujo y,
+   por si acaso, la palabra puede partirse antes que salirse de la hoja. */
+@media (max-width: 359px) {
+  .programa { grid-template-columns: 68px 1px minmax(0, 1fr); gap: 10px; }
+}
+.programa__texto h3 { overflow-wrap: anywhere; }
