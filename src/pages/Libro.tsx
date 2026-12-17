@@ -360,13 +360,13 @@ function MetodoIzquierda({ lang }) {
       </ol>
 
       <img
-        className="dibujo"
-        src="/ilustraciones/heroe-correccion.webp"
+        className="dibujo dibujo--llena"
+        src="/ilustraciones/cinco-pasos.webp"
         width="820"
         height="820"
         alt={t([
-          'La práctica con IA corrigiendo una frase mal escrita por la correcta',
-          'The AI practice correcting a badly written sentence into the right one',
+          'El profesor de BLANG sentado sobre libros, señalando los cinco pasos: gramática, vocabulario, lectura, escucha y práctica con IA',
+          'The BLANG teacher sitting on a stack of books, pointing at the five steps: grammar, vocabulary, reading, listening and AI practice',
         ], lang)}
       />
     </>
@@ -378,15 +378,15 @@ function MetodoDerecha({ lang, aPlanes }) {
     <>
       <h2><span className="chispas">{t(['Y si quieres, con profesor', 'And if you want, with a teacher'], lang)}</span></h2>
 
-      <article className="programa programa--alto">
+      <article className="programa programa--vertical">
         <img
           className="programa__dibujo"
-          src="/ilustraciones/clases.webp"
+          src="/ilustraciones/clase-en-vivo.webp"
           width="820"
           height="820"
           alt={t([
-            'El profesor de BLANG dando una clase por videollamada a un alumno que saluda desde el portátil',
-            'The BLANG teacher giving a video class to a student waving from the laptop',
+            'El profesor de BLANG con auriculares dando una clase en vivo desde su escritorio',
+            'The BLANG teacher wearing a headset, giving a live class from his desk',
           ], lang)}
         />
         <div className="programa__filete" aria-hidden="true" />
