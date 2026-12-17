@@ -1005,3 +1005,40 @@
   .programa { grid-template-columns: 68px 1px minmax(0, 1fr); gap: 10px; }
 }
 .programa__texto h3 { overflow-wrap: anywhere; }
+
+/* ═══ La entrada de cada pestaña ══════════════════════════════════════════
+   Al entrar o cambiar de pestaña el texto y los cuadros suben 12px mientras
+   aparecen, uno tras otro con 45ms de diferencia. La duración, la curva, el
+   escalón y la subida son tokens de src/index.css.
+
+   Cómo se dispara: cada pestaña monta sus dos hojas con componentes distintos,
+   así que al cambiar de pestaña React crea elementos nuevos y la animación
+   corre sola; no hace falta ningún script que la reinicie. Por eso tampoco hay
+   nada que se pueda quedar a medias: si se navega rápido, el elemento se
+   destruye con su animación; y como el relleno es solo «backwards» (el estado
+   inicial se aplica únicamente durante el retraso), al terminar —o si el
+   navegador no la soporta— el elemento está en su estilo normal: visible.
+
+   Máximo 6 elementos por pestaña (los comprobé una a una): en cada hoja, el
+   titular, la bajada y los bloques; no las imágenes ni las notas al pie.
+   Con «reducir movimiento» activado la regla entera no existe: todo se ve
+   quieto y de golpe. */
+@keyframes libro-entra {
+  from { opacity: 0; transform: translateY(var(--libro-entra-subida)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hoja > :is(h2, .hoja__lema, .programa, .peldanos, .cifras, .recetas, .plan, .temporada, .escoge, .dudas, .centrado),
+  .bienvenida > :is(.bienvenida__saludo, .temporada, .firma) {
+    animation: libro-entra var(--libro-entra-duracion) var(--libro-entra-curva) backwards;
+    animation-delay: calc(var(--entra-n, 0) * var(--libro-entra-escalon));
+  }
+  /* El lugar de cada uno en la fila: 0, 45, 90, 135 ms. */
+  .hoja > :nth-child(2) { --entra-n: 1; }
+  .hoja > :nth-child(3) { --entra-n: 2; }
+  .hoja > :nth-child(4) { --entra-n: 3; }
+  /* En la bienvenida el personaje no se anima, así que los demás se cuentan sin él. */
+  .bienvenida > .temporada { --entra-n: 1; }
+  .bienvenida > .firma { --entra-n: 2; }
+}

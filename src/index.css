@@ -398,6 +398,13 @@
   --libro-t-lema: clamp(15px, 1.3vw, 18px);       /* bajada de hoja, opciones, preguntas */
   --libro-t-cuerpo: clamp(14.5px, 1.15vw, 16.5px);/* texto corrido */
   --libro-t-chico: 14px;                          /* etiquetas y notas al pie */
+
+  /* La entrada de cada pestaña: sube 12px mientras aparece, en 300ms, con un
+     escalón de 45ms entre elementos. Solo opacity y transform. */
+  --libro-entra-duracion: 300ms;
+  --libro-entra-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --libro-entra-escalon: 45ms;
+  --libro-entra-subida: 12px;
 }
 
 /* El marco de las páginas sueltas: la misma tapa morada y la misma hoja
