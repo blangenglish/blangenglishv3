@@ -630,7 +630,7 @@
 }
 
 /* Una tarjeta de programa que es la única de su hoja puede estirarse. */
-.programa--alto { flex: 0 0 auto; }
+/* (la tarjeta única de la hoja es .programa--vertical, al final del archivo) */
 
 /* ═══ Revisión: hoja de bienvenida, selector por pasos y preguntas ══════ */
 
@@ -1041,4 +1041,61 @@
   /* En la bienvenida el personaje no se anima, así que los demás se cuentan sin él. */
   .bienvenida > .temporada { --entra-n: 1; }
   .bienvenida > .firma { --entra-n: 2; }
+}
+
+/* ── La tarjeta de clases en vivo: dibujo grande arriba, texto debajo ────────
+   Es la única tarjeta de su hoja, así que se estira hasta el pie y el dibujo
+   toma el alto que sobra: la hoja no deja huecos. */
+.programa--vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.programa--vertical .programa__dibujo {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 460px;
+  object-fit: contain;
+}
+.programa--vertical .programa__filete { display: none; }
+.programa--vertical .programa__texto { flex: 0 0 auto; justify-items: center; }
+@media (max-width: 899px) {
+  .programa--vertical { flex: 0 0 auto; }
+  .programa--vertical .programa__dibujo { flex: 0 0 auto; width: min(80%, 300px); height: auto; }
+}
+
+/* ── Metodología, hoja izquierda: la lista y el dibujo de los cinco pasos van
+   lado a lado en escritorio, para que el dibujo sea legible y no sobre hueco
+   a la derecha de unas líneas cortas. En móvil sigue apilado. */
+@media (min-width: 900px) {
+  .hoja:has(> .recetas) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 38%, 300px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: clamp(12px, 1.6vw, 22px);
+    align-content: start;
+  }
+  .hoja:has(> .recetas) > :is(h2, .hoja__lema) { grid-column: 1 / -1; }
+  .hoja:has(> .recetas) > .recetas { align-self: center; }
+  .hoja:has(> .recetas) > .dibujo--llena {
+    align-self: center;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+}
+@media (max-width: 899px) {
+  /* Apilado: el dibujo toma el alto que sobra bajo la lista, sin empujar la hoja. */
+  .hoja:has(> .recetas) > .dibujo--llena {
+    flex: 1 1 0;
+    min-height: 96px;
+    width: 100%;
+    max-width: 240px;
+    margin: 0 auto;
+    object-fit: contain;
+  }
 }
