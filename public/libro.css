@@ -655,37 +655,75 @@
   gap: 10px 12px;
 }
 .bienvenida__saludo { grid-area: saludo; display: grid; gap: 8px; align-self: center; min-width: 0; }
-.bienvenida .personaje { grid-area: personaje; display: block; width: 100%; max-width: none; height: auto; }
+.bienvenida .personaje {
+  grid-area: personaje; display: block; width: 100%; max-width: none; height: auto;
+  /* El H.264 deja el blanco en 253–254: este toque lo lleva a 255 y el video no se ve como recuadro. */
+  filter: brightness(1.02);
+}
 .bienvenida .temporada { grid-area: temporada; }
 .bienvenida .firma { grid-area: firma; }
+/* En el teléfono el contenedor del pie no existe: personaje y lema se colocan
+   solos en su área. */
+.bienvenida__pie { display: contents; }
 
 /* En pantalla grande: el saludo arriba, la tarjeta debajo a todo el ancho y,
-   al pie, el personaje —que crece hasta llenar lo que queda y asoma por el
-   canto— con el lema a su lado. La hoja se llena de arriba abajo sin huecos. */
+   al pie, el personaje en video con el lema pegado a su lado, como un globo de
+   conversación. El video toma el alto que queda y su ancho sale de su
+   proporción, así que el lema nunca se aleja de él. */
 @media (min-width: 900px) {
   .bienvenida {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
-      "saludo    saludo"
-      "temporada temporada"
-      "personaje firma";
+      "saludo"
+      "temporada"
+      "pie";
     align-content: stretch;
-    gap: clamp(12px, 1.6vw, 22px) clamp(10px, 1.4vw, 20px);
+    gap: clamp(12px, 1.6vw, 22px);
   }
   .bienvenida__saludo { align-self: start; }
-  .bienvenida .personaje {
+  .bienvenida__pie {
+    grid-area: pie;
     align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.2vw, 18px);
+    min-height: 0;
+    /* El video mide lo que mide el hueco (100cqh), no lo que mide él. */
+    container-type: size;
+  }
+  .bienvenida .personaje {
+    flex: 0 0 auto;
     /* Su tamaño natural no cuenta para el alto de la hoja: ocupa el hueco que
        dejan la tarjeta y el saludo, en vez de empujar el libro hacia abajo. */
-    height: 0;
-    min-height: 100%;
-    width: calc(100% + clamp(16px, 2vw, 34px));
-    margin-left: calc(-1 * clamp(16px, 2vw, 34px));
+    height: 100cqh;
+    width: auto;
+    max-width: 55%;
     object-fit: contain;
-    object-position: left bottom;
+    /* Abajo el dibujo está cortado por el marco del video: se desvanece en
+       vez de terminar en una línea recta. */
+    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+            mask-image: linear-gradient(to bottom, #000 82%, transparent);
   }
-  .bienvenida .firma { align-self: center; }
+  .bienvenida .firma {
+    position: relative;
+    justify-items: start;
+    text-align: left;
+    background: var(--libro-lila);
+    border-radius: var(--libro-radio-tarjeta);
+    padding: 14px 22px;
+  }
+  /* La colita del globo apunta al personaje. */
+  .bienvenida .firma::before {
+    content: '';
+    position: absolute;
+    left: -7px; top: 50%;
+    width: 16px; height: 16px;
+    background: var(--libro-lila);
+    transform: translateY(-50%) rotate(45deg);
+    border-radius: 3px;
+  }
 }
 
 /* Las tarjetas que se eligen en «arma tu plan». */
@@ -1030,7 +1068,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .hoja > :is(h2, .hoja__lema, .programa, .peldanos, .cifras, .recetas, .plan, .temporada, .escoge, .dudas, .centrado),
-  .bienvenida > :is(.bienvenida__saludo, .temporada, .firma) {
+  .bienvenida > :is(.bienvenida__saludo, .temporada),
+    .bienvenida__pie > .firma {
     animation: libro-entra var(--libro-entra-duracion) var(--libro-entra-curva) backwards;
     animation-delay: calc(var(--entra-n, 0) * var(--libro-entra-escalon));
   }
@@ -1040,7 +1079,7 @@
   .hoja > :nth-child(4) { --entra-n: 3; }
   /* En la bienvenida el personaje no se anima, así que los demás se cuentan sin él. */
   .bienvenida > .temporada { --entra-n: 1; }
-  .bienvenida > .firma { --entra-n: 2; }
+  .bienvenida__pie > .firma { --entra-n: 2; }
 }
 
 /* ── La tarjeta de clases en vivo: dibujo grande arriba, texto debajo ────────
@@ -1097,5 +1136,20 @@
     max-width: 240px;
     margin: 0 auto;
     object-fit: contain;
+  }
+}
+
+/* El botón de cuenta dice «Crear mi cuenta / Iniciar sesión»: en el teléfono se
+   parte en dos líneas equilibradas para seguir al lado del logo y no ocupar una
+   fila entera. */
+@media (max-width: 899px) {
+  .libro__acceso .bt {
+    max-width: 156px;
+    padding: 8px 16px;
+    font-size: var(--libro-t-chico);
+    line-height: 1.15;
+    min-height: 44px;
+    text-align: center;
+    text-wrap: balance;
   }
 }

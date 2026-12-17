@@ -125,6 +125,11 @@ const SEPARADORES = [
 /* ── Inicio ──────────────────────────────────────────────────────────── */
 
 function InicioIzquierda({ lang, aPlanes }) {
+  const video = useRef(null);
+  // Con «reducir movimiento» el saludo se queda quieto en su primer fotograma.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.current?.pause();
+  }, []);
   return (
     <>
       {/* Tres piezas en una sola rejilla: el saludo, el personaje y lo que se
@@ -143,17 +148,6 @@ function InicioIzquierda({ lang, aPlanes }) {
           </p>
         </div>
 
-        <img
-          className="personaje"
-          src="/ilustraciones/bienvenida.webp"
-          width="653"
-          height="820"
-          alt={t([
-            'El profesor de BLANG saludando con la mano',
-            'The BLANG teacher waving hello',
-          ], lang)}
-        />
-
         <div className="temporada">
           <p className="temporada__sello">
             <span aria-hidden="true">★</span>
@@ -167,10 +161,32 @@ function InicioIzquierda({ lang, aPlanes }) {
           </button>
         </div>
 
-        <p className="firma">
-          <b>BLANG Academy</b>
-          <span>Speak Up and Stand Out with BLANG</span>
-        </p>
+        {/* El personaje y el lema juntos: en escritorio van pegados, en el
+            teléfono el contenedor desaparece y cada pieza ocupa su sitio. */}
+        <div className="bienvenida__pie">
+          <video
+            ref={video}
+            className="personaje"
+            src="/ilustraciones/saludo.mp4"
+            poster="/ilustraciones/saludo-poster.webp"
+            width="480"
+            height="572"
+            autoPlay
+            loop
+            muted
+            playsInline
+            disablePictureInPicture
+            role="img"
+            aria-label={t([
+              'El profesor de BLANG saludando con la mano',
+              'The BLANG teacher waving hello',
+            ], lang)}
+          />
+          <p className="firma">
+            <b>BLANG Academy</b>
+            <span>Speak Up and Stand Out with BLANG</span>
+          </p>
+        </div>
       </div>
     </>
   );
@@ -838,7 +854,7 @@ export default function Libro({ onOpenAuth }) {
 
             <div className="libro__acceso">
               <button type="button" className="bt bt--lleno" onClick={crearCuenta}>
-                {t(['Crear mi cuenta', 'Create my account'], lang)}
+                {t(['Crear mi cuenta\u00a0/ Iniciar sesión', 'Create account\u00a0/ Log in'], lang)}
               </button>
             </div>
           </div>
