@@ -1185,3 +1185,146 @@
   /* En escritorio el segmento mide lo que el botón de cuenta. */
   .idioma button { min-height: 40px; }
 }
+
+/* ── Planes: los extras del plan con profesor ───────────────────────────────
+   Dos interruptores —el 25% del primer mes y Speakology— y el (i) que explica
+   qué es Speakology. Sin emoji: la marca de «activado» se dibuja con bordes. */
+.extras { display: grid; gap: 8px; }
+.extra-fila { display: flex; gap: 8px; align-items: stretch; }
+.extra {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  text-align: left;
+  font: inherit;
+  color: var(--libro-tinta);
+  background: #fff;
+  border: 2px dashed color-mix(in srgb, var(--libro-tapa) 45%, transparent);
+  border-radius: var(--libro-radio-control);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform 120ms ease;
+}
+.extra:hover { border-color: var(--libro-tapa); background: var(--libro-lila); }
+.extra[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--libro-tapa);
+  background: var(--libro-lila-hondo);
+}
+.extra__marca {
+  position: relative;
+  flex: 0 0 auto;
+  width: 22px; height: 22px;
+  border: 2px solid var(--libro-tapa);
+  border-radius: 50%;
+  background: #fff;
+}
+.extra[aria-pressed='true'] .extra__marca { background: var(--libro-tapa); }
+.extra[aria-pressed='true'] .extra__marca::after {
+  content: '';
+  position: absolute;
+  left: 6px; top: 2px;
+  width: 5px; height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.extra__texto { display: grid; gap: 1px; min-width: 0; }
+.extra__texto b {
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-chico);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.extra__texto small {
+  font-size: var(--libro-t-chico);
+  line-height: 1.25;
+  color: var(--libro-tinta-suave);
+}
+.info {
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--libro-tapa);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--libro-tapa);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-lema);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.info:hover { background: var(--libro-tapa); color: #fff; }
+
+/* El desglose bajo el precio: solo aparece si hay algún extra activo. */
+.desglose { display: grid; gap: 3px; margin: 0 0 8px; }
+.desglose div { display: flex; justify-content: space-between; gap: 12px; }
+.desglose dt, .desglose dd { margin: 0; font-size: var(--libro-t-chico); color: var(--libro-tinta-suave); }
+.desglose dd { font-weight: 700; color: var(--libro-tinta); font-variant-numeric: tabular-nums; }
+.desglose__nota { margin: 0 0 10px; font-size: var(--libro-t-chico); color: var(--libro-tinta-suave); }
+
+/* El diálogo «¿Qué es Speakology?». Es un <dialog> nativo: enfoca, atrapa el
+   foco y se cierra con Escape sin código extra. */
+.info-dialogo {
+  margin: auto; /* el reset del sitio pone margin 0 y lo dejaba en la esquina */
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--libro-radio-tarjeta);
+  background: #fff;
+  color: var(--libro-tinta-suave);
+  box-shadow: 0 24px 60px rgba(26, 16, 51, .35);
+  overflow: auto;
+}
+.info-dialogo::backdrop { background: rgba(26, 16, 51, .55); }
+.info-dialogo__caja {
+  display: grid;
+  gap: 12px;
+  padding: clamp(18px, 3vw, 26px);
+  font-family: var(--libro-fuente-texto);
+  font-size: var(--libro-t-cuerpo);
+  line-height: 1.5;
+}
+.info-dialogo h3 {
+  margin: 0;
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-subtitulo);
+  line-height: 1.1;
+  color: var(--libro-tinta);
+}
+.info-dialogo p, .info-dialogo ul { margin: 0; }
+.info-dialogo ul { padding-left: 20px; display: grid; gap: 6px; }
+.info-dialogo__precio {
+  padding: 10px 14px;
+  border-radius: var(--libro-radio-control);
+  background: var(--libro-lila);
+  color: var(--libro-tinta);
+}
+.info-dialogo__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.info-dialogo__pie a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--libro-tapa);
+}
+
+/* La hoja de «Tu plan» lleva más piezas (mandos, extras, desglose): se aprieta
+   el hueco entre ellas para que el libro no se pase del alto de la pantalla. */
+.hoja:has(> .extras) { gap: 12px; }
+@media (min-width: 900px) {
+  .hoja:has(> .extras) .volver { min-height: 36px; }
+}

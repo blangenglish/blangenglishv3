@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTE_PATHS } from '@/lib/index';
 import { useLanguage } from '@/lib/language';
-import { AUTOESTUDIO_PRECIOS_BASE, PRECIOS, formatCOP } from '@/lib/precios';
+import { AUTOESTUDIO_PRECIOS_BASE, PRECIOS, PRIMER_MES_FACTOR, SPEAKOLOGY_FEE, formatCOP, formatUSD } from '@/lib/precios';
 import { openWhatsApp } from '@/lib/whatsapp';
 import LevelQuiz from '@/components/LevelQuiz';
 
@@ -491,6 +491,9 @@ function PlanesDerecha({ lang }) {
   const [edad, setEdad] = useState(null); // 'adultos' | 'jovenes' | 'ninos'
   const [dias, setDias] = useState(2);
   const [horas, setHoras] = useState(1);
+  const [descuento, setDescuento] = useState(false); // 25% del primer mes
+  const [speak, setSpeak] = useState(false);         // Speakology en el plan
+  const infoRef = useRef(null);                      // el diálogo «¿Qué es Speakology?»
 
   const escribir = (texto) => openWhatsApp(texto);
 
@@ -594,9 +597,39 @@ function PlanesDerecha({ lang }) {
     );
   }
 
-  /* ── Paso 3b: la tabla real de inglés, por días y horas ── */
+  /* ── Paso 3b: la tabla real de inglés, por días y horas ──
+     Es el mismo paso para adultos, jóvenes y niños: la tabla de precios es
+     una sola. Encima se pueden sumar, cada uno por su lado, el 25% del primer
+     mes (una vez por cuenta) y Speakology (pago único cada tres meses). */
   const tarifa = PRECIOS[horas]?.[dias];
   const nombreEdad = EDADES.find(([id]) => id === edad)?.[1] ?? '';
+
+  const aPagarPlan = descuento ? Math.round(tarifa.final * PRIMER_MES_FACTOR) : tarifa.final;
+  const total = aPagarPlan + (speak ? SPEAKOLOGY_FEE : 0);
+  const conExtras = descuento || speak;
+  // La tabla trae «clase»/«hora» en español: en inglés se traducen.
+  const clase = tarifa.label === 'clase';
+  const nombreUnidad = lang === 'en' ? (clase ? 'class' : 'hour') : tarifa.label;
+  const unidades = `${tarifa.unidades} ${lang === 'en' ? (clase ? 'classes' : 'hours') : `${tarifa.label}s`}`;
+
+  const pedir = () => {
+    const extras = [];
+    if (descuento) extras.push(lang === 'en'
+      ? 'I would like to apply the 25% first-month discount.'
+      : 'Quiero aplicar el 25% de descuento del primer mes.');
+    if (speak) extras.push(lang === 'en'
+      ? `I would like to add Speakology AI (${formatCOP(SPEAKOLOGY_FEE)} COP, one payment every 3 months).`
+      : `Quiero agregar Speakology IA (${formatCOP(SPEAKOLOGY_FEE)} COP, pago único cada 3 meses).`);
+    if (conExtras) extras.push(lang === 'en'
+      ? `Total for this month: ${formatCOP(total)} COP.`
+      : `Total de este mes: ${formatCOP(total)} COP.`);
+    escribir([
+      lang === 'en'
+        ? `Hi! I want to build a class plan: English, ${nombreEdad}, ${dias} days a week, ${horas} hour(s) per class.`
+        : `¡Hola! Quiero armar un plan de clases: inglés, ${nombreEdad}, ${dias} días a la semana, ${horas} hora(s) por clase.`,
+      ...extras,
+    ].join('\n'));
+  };
 
   return (
     <>
@@ -641,21 +674,87 @@ function PlanesDerecha({ lang }) {
         </div>
       </div>
 
-      <div className="plan">
-        <p className="plan__precio">
-          <b>{formatCOP(tarifa.final)} COP</b>
-          <span>
-            {t([`al mes · ${tarifa.unidades} ${tarifa.label}s · ${formatCOP(tarifa.valorUnit)} cada ${tarifa.label}`,
-              `a month · ${tarifa.unidades} ${tarifa.label}s · ${formatCOP(tarifa.valorUnit)} each`], lang)}
-          </span>
-        </p>
+      {/* Los dos extras. Cada uno es un interruptor: se pulsa para sumarlo y
+          otra vez para quitarlo. El (i) de Speakology es un botón aparte, no
+          va dentro del otro, y abre el diálogo con lo que es. */}
+      <div className="extras">
         <button
           type="button"
-          className="bt bt--lleno"
-          onClick={() => escribir(lang === 'en'
-            ? `Hi! I want to build a class plan: English, ${nombreEdad}, ${dias} days a week, ${horas} hour(s) per class.`
-            : `¡Hola! Quiero armar un plan de clases: inglés, ${nombreEdad}, ${dias} días a la semana, ${horas} hora(s) por clase.`)}
+          className="extra"
+          aria-pressed={descuento}
+          onClick={() => setDescuento((v) => !v)}
         >
+          <span className="extra__marca" aria-hidden="true" />
+          <span className="extra__texto">
+            <b>{t(['Aplicar 25% de descuento primer mes', 'Apply 25% off the first month'], lang)}</b>
+            <small>{t(['Una sola vez por cuenta · se confirma al activar tu plan',
+              'Once per account · confirmed when your plan is activated'], lang)}</small>
+          </span>
+        </button>
+
+        <div className="extra-fila">
+          <button
+            type="button"
+            className="extra"
+            aria-pressed={speak}
+            onClick={() => setSpeak((v) => !v)}
+          >
+            <span className="extra__marca" aria-hidden="true" />
+            <span className="extra__texto">
+              <b>{t(['Agregar a mi plan Speakology', 'Add Speakology to my plan'], lang)} · +{formatCOP(SPEAKOLOGY_FEE)} COP</b>
+              <small>{t(['Pago único cada 3 meses · el mes siguiente no lo pagas',
+                'One payment every 3 months · you do not pay it next month'], lang)}</small>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="info"
+            aria-label={t(['¿Qué es Speakology?', 'What is Speakology?'], lang)}
+            aria-haspopup="dialog"
+            onClick={() => infoRef.current?.showModal()}
+          >i</button>
+        </div>
+      </div>
+
+      <div className="plan">
+        <p className="plan__precio">
+          <b>{formatCOP(total)} COP</b>
+          <span>
+            {conExtras
+              ? t(['total de este mes', 'total for this month'], lang)
+              : t([`al mes · ${unidades} · ${formatCOP(tarifa.valorUnit)} cada ${nombreUnidad}`,
+                `a month · ${unidades} · ${formatCOP(tarifa.valorUnit)} each`], lang)}
+          </span>
+        </p>
+
+        {conExtras && (
+          <dl className="desglose">
+            <div>
+              <dt>{t([`Plan · ${unidades}`, `Plan · ${unidades}`], lang)}</dt>
+              <dd>{formatCOP(tarifa.final)}</dd>
+            </div>
+            {descuento && (
+              <div>
+                <dt>{t(['25% primer mes', '25% first month'], lang)}</dt>
+                <dd>−{formatCOP(tarifa.final - aPagarPlan)}</dd>
+              </div>
+            )}
+            {speak && (
+              <div>
+                <dt>Speakology</dt>
+                <dd>+{formatCOP(SPEAKOLOGY_FEE)}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+        {descuento && (
+          <p className="desglose__nota">
+            {t([`Desde el segundo mes: ${formatCOP(tarifa.final)} al mes.`,
+              `From the second month: ${formatCOP(tarifa.final)} a month.`], lang)}
+          </p>
+        )}
+
+        <button type="button" className="bt bt--lleno" onClick={pedir}>
           {t(['Pedir este plan', 'Request this plan'], lang)}
           <span aria-hidden="true">›</span>
         </button>
@@ -665,6 +764,41 @@ function PlanesDerecha({ lang }) {
         {t(['Te asignamos el mismo horario fijo cada semana, por Google Meet.',
           'We fix the same weekly slot for you, on Google Meet.'], lang)}
       </p>
+
+      <dialog
+        ref={infoRef}
+        className="info-dialogo"
+        aria-labelledby="speakology-titulo"
+        onClick={(e) => { if (e.target === infoRef.current) infoRef.current.close(); }}
+      >
+        <div className="info-dialogo__caja">
+          <h3 id="speakology-titulo">{t(['¿Qué es Speakology?', 'What is Speakology?'], lang)}</h3>
+          <p>
+            {t(['Es una plataforma de práctica de conversación con inteligencia artificial. Hablas por videollamada con un avatar de IA, con distintos acentos y personalidades, a la hora que quieras.',
+              'It is an AI conversation-practice platform. You talk on a video call with an AI avatar, with different accents and personalities, whenever you like.'], lang)}
+          </p>
+          <ul>
+            <li>{t(['Al terminar cada conversación recibes retroalimentación al instante: gramática, vocabulario, pronunciación y si cumpliste la tarea.',
+              'After every conversation you get instant feedback: grammar, vocabulary, pronunciation and whether you completed the task.'], lang)}</li>
+            <li>{t(['Más de 200 temas de conversación por idioma para elegir.',
+              'Over 200 conversation topics per language to choose from.'], lang)}</li>
+            <li>{t(['En tu plan de BLANG se conecta con los módulos de la página para tener práctica extra.',
+              'In your BLANG plan it connects with the modules on the site for extra practice.'], lang)}</li>
+          </ul>
+          <p className="info-dialogo__precio">
+            {t([`Es opcional. Cuesta ${formatCOP(SPEAKOLOGY_FEE)} COP (${formatUSD(SPEAKOLOGY_FEE)}), en un solo pago cada tres meses: el mes siguiente no pagas este valor. Sin Speakology practicas con ChatGPT, sin costo adicional.`,
+              `It is optional. It costs ${formatCOP(SPEAKOLOGY_FEE)} COP (${formatUSD(SPEAKOLOGY_FEE)}), in a single payment every three months: you do not pay it the following month. Without Speakology you practise with ChatGPT at no extra cost.`], lang)}
+          </p>
+          <div className="info-dialogo__pie">
+            <a href="https://speakology.ai/" target="_blank" rel="noopener noreferrer">
+              {t(['Ver speakology.ai', 'Visit speakology.ai'], lang)} <span aria-hidden="true">↗</span>
+            </a>
+            <button type="button" className="bt bt--lleno" onClick={() => infoRef.current?.close()}>
+              {t(['Entendido', 'Got it'], lang)}
+            </button>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }
