@@ -779,7 +779,7 @@ function PreguntasDerecha({ lang }) {
 
 export default function Libro({ onOpenAuth }) {
   const listo = useLibroCss();
-  const { lang } = useLanguage();
+  const { lang, setLang } = useLanguage();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -853,6 +853,20 @@ export default function Libro({ onOpenAuth }) {
             </nav>
 
             <div className="libro__acceso">
+              <div className="idioma" role="group" aria-label={t(['Idioma', 'Language'], lang)}>
+                {[['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([cod, sigla, nombre]) => (
+                  <button
+                    key={cod}
+                    type="button"
+                    lang={cod}
+                    aria-pressed={lang === cod}
+                    aria-label={nombre}
+                    onClick={() => setLang(cod)}
+                  >
+                    {sigla}
+                  </button>
+                ))}
+              </div>
               <button type="button" className="bt bt--lleno" onClick={crearCuenta}>
                 {t(['Crear mi cuenta\u00a0/ Iniciar sesión', 'Create account\u00a0/ Log in'], lang)}
               </button>
