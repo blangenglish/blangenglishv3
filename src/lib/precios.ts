@@ -37,6 +37,9 @@ export const PRECIOS = {
 
 export const TRM = 3566.08; // tasa de cambio fija 1 USD = $3,566.08 COP
 export const SPEAKOLOGY_FEE = 82000; // cargo único trimestral por activar Speakology IA
+// 25% de descuento el primer mes del plan con profesor: se paga el 75%. Es el mismo
+// factor que usa ClasesVirtualesModal (allí escrito como 0.75); una vez por cuenta.
+export const PRIMER_MES_FACTOR = 0.75;
 
 export function formatCOP(n: number) {
   return '$' + n.toLocaleString('es-CO');
