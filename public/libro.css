@@ -135,7 +135,7 @@
 }
 .sep[aria-current='page']:hover { transform: none; }
 
-.libro__acceso { flex: 0 0 auto; padding-top: 14px; }
+.libro__acceso { flex: 0 0 auto; padding-top: 14px; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 10px; }
 
 /* ── La doble hoja ────────────────────────────────────────────────────────
    Dos columnas con el lomo entre medias. El lomo es una sombra suave a cada
@@ -1152,4 +1152,36 @@
     text-align: center;
     text-wrap: balance;
   }
+}
+
+/* ── El cambiador de idioma: dos segmentos ES | EN. Es texto y no banderas
+   (en Windows las banderas se parten en dos letras). El activo va relleno. */
+.idioma {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--libro-lila);
+  border-radius: var(--libro-radio-pastilla);
+}
+.idioma button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--libro-radio-pastilla);
+  background: transparent;
+  color: var(--libro-tinta-suave);
+  font-family: var(--libro-fuente-titulo);
+  font-size: var(--libro-t-chico);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.idioma button:hover { background: var(--libro-lila-hondo); }
+.idioma button[aria-pressed='true'] { background: var(--libro-tapa); color: #fff; cursor: default; }
+.idioma button:focus-visible { outline: 2px solid var(--libro-canto); outline-offset: 2px; }
+@media (min-width: 900px) {
+  /* En escritorio el segmento mide lo que el botón de cuenta. */
+  .idioma button { min-height: 40px; }
 }
