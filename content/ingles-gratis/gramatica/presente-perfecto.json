@@ -110,8 +110,11 @@
     },
     {
       "palabra": "yet",
-      "uso": "Todavía. Va al final, en negativas y en preguntas.",
-      "ejemplo": { "en": "He hasn't called **yet**.", "es": "Todavía no ha llamado." }
+      "uso": "Todavía, en negativas. Ya, en preguntas. Va al final.",
+      "ejemplos": [
+        { "en": "He hasn't called **yet**.", "es": "Todavía no ha llamado." },
+        { "en": "Have you eaten **yet**?", "es": "¿Ya comiste?" }
+      ]
     },
     {
       "palabra": "just",
@@ -123,7 +126,6 @@
     {
       "titulo": "Quiz 1 · Completa la frase",
       "instruccion": "Elige la opción que completa bien cada frase. Verás la respuesta al instante.",
-      "etiqueta": "Completa la frase",
       "preguntas": [
         {
           "enunciado": "My brother ___ in Chile since March.",
@@ -178,7 +180,6 @@
     {
       "titulo": "Quiz 2 · Corrige la frase",
       "instruccion": "Cada frase tiene un error. Elige la versión correcta.",
-      "etiqueta": "Frase con error",
       "preguntas": [
         {
           "enunciado": "She has visit Peru three times.",

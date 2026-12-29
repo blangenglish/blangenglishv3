@@ -59,14 +59,17 @@ function validarGramatica(d, falta) {
   else d.palabras.forEach((p, i) => {
     if (!texto(p?.palabra)) falta(`palabras[${i}].palabra`);
     if (!texto(p?.uso)) falta(`palabras[${i}].uso`);
-    ejemplo(p?.ejemplo, `palabras[${i}].ejemplo`);
+    // Un ejemplo (`ejemplo`) o varios (`ejemplos`).
+    if (p?.ejemplos !== undefined) {
+      if (!lista(p.ejemplos)) falta(`palabras[${i}].ejemplos`);
+      else p.ejemplos.forEach((e, j) => ejemplo(e, `palabras[${i}].ejemplos[${j}]`));
+    } else ejemplo(p?.ejemplo, `palabras[${i}].ejemplo`);
   });
 
   if (!lista(d.quizzes)) falta('quizzes');
   else d.quizzes.forEach((q, i) => {
     if (!texto(q?.titulo)) falta(`quizzes[${i}].titulo`);
     if (!texto(q?.instruccion)) falta(`quizzes[${i}].instruccion`);
-    if (q?.etiqueta !== undefined && !texto(q.etiqueta)) falta(`quizzes[${i}].etiqueta`);
     if (!lista(q?.preguntas)) return falta(`quizzes[${i}].preguntas`);
     q.preguntas.forEach((p, j) => {
       const r = `quizzes[${i}].preguntas[${j}]`;
@@ -88,17 +91,18 @@ const ejemplos = (lista_) => `<ul class="ej">\n${lista_.map((e) => `<li><p class
 function quiz(q, n, base) {
   const total = q.preguntas.length;
   const id = `${base}-${n}`;
+  // Las preguntas van todas en el HTML (sin JavaScript se leen con su respuesta).
+  // Con JavaScript se muestra una a la vez, apiladas en la misma celda para que la altura no cambie.
   return `<section class="quiz" id="${id}" aria-labelledby="${id}-t" data-quiz>
 <h2 id="${id}-t">${esc(q.titulo)}</h2>
 <p>${rico(q.instruccion)}</p>
 <noscript><p class="aviso">Para practicar necesitas JavaScript. Aun así, debajo de cada pregunta puedes leer la respuesta correcta y su explicación.</p></noscript>
-<p class="prog" data-prog>Respondidas 0 de ${total} · Aciertos 0</p>
 <p class="sr" role="status" aria-live="polite" data-estado></p>
-<ol class="preguntas">
+<div class="preguntas">
 ${q.preguntas.map((p, j) => {
   const pid = `${id}-p${j + 1}`;
-  return `<li class="preg" data-correcta="${p.correcta}">
-<p class="num">Pregunta ${j + 1} de ${total}${q.etiqueta ? ` · ${esc(q.etiqueta)}` : ''}</p>
+  return `<div class="preg${j === 0 ? ' act' : ''}" role="group" aria-labelledby="${pid}" tabindex="-1" data-correcta="${p.correcta}">
+<p class="num">Pregunta ${j + 1} de ${total}</p>
 <p class="enun" id="${pid}">${ing(p.enunciado)}</p>
 <ul class="ops" aria-labelledby="${pid}">
 ${p.opciones.map((o, k) => `<li><span class="letra">${'ABCDEF'[k]}</span><span class="txt">${ing(o)}<span class="marca"></span></span></li>`).join('\n')}
@@ -108,9 +112,9 @@ ${p.opciones.map((o, k) => `<li><span class="letra">${'ABCDEF'[k]}</span><span c
 <p><strong>Respuesta correcta:</strong> ${'ABCDEF'[p.correcta]}. ${ing(p.opciones[p.correcta])}</p>
 <p>${rico(p.explicacion)}</p>
 </div>
-</li>`;
+</div>`;
 }).join('\n')}
-</ol>
+</div>
 <div class="puntaje" tabindex="-1" hidden data-puntaje>
 <h3>Tu puntaje</h3>
 <p class="cifra" data-cifra></p>
@@ -163,12 +167,24 @@ strong{font-weight:800}
 .l-mal .en{text-decoration:line-through;text-decoration-thickness:2px}
 .porque{margin:10px 0 0;font-size:16.5px}
 .avatar{display:block;width:190px;height:190px;margin:4px auto 0}
-.kw{display:grid;gap:12px;margin:0}
-.kw>div{border:2px solid var(--lila2);border-radius:16px;padding:14px 16px}
-.kw dt{font:800 26px/1.1 "Baloo 2",system-ui,sans-serif;color:var(--tapa);margin-bottom:4px}
-.kw dd{margin:0 0 8px}
-.preguntas{list-style:none;margin:16px 0 0;padding:0}
+.kw{display:grid;gap:10px;margin:0}
+.kw>div{border:2px solid var(--lila2);border-radius:16px;padding:10px 14px}
+.kw dt{font:800 24px/1.1 "Baloo 2",system-ui,sans-serif;color:var(--tapa);margin-bottom:2px}
+.kw dd{margin:0 0 6px}
+.kw dd:last-child{margin:0}
+.kw .es+.en{margin-top:6px}
+.atajos{display:flex;flex-wrap:wrap;gap:0 22px;margin:8px 0 0}
+.atajos a{display:inline-flex;align-items:center;min-height:44px;color:var(--tapa);font-size:16px;font-weight:700;text-underline-offset:3px}
+.cols{display:grid;gap:14px;margin-top:14px}
+.cols .tarjeta{margin:0}
+.par{display:grid}
+.preguntas{margin:16px 0 0}
 .preg{border:2px solid var(--lila2);border-radius:18px;padding:16px;margin:0 0 16px}
+.preg:focus{outline:none}
+.preg:focus-visible{outline:3px solid var(--tapa);outline-offset:3px}
+.js .preguntas{display:grid}
+.js .preg{grid-area:1/1;margin:0;visibility:hidden}
+.js .preg.act{visibility:visible}
 .num{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.04em}
 .enun{margin:0 0 12px;font-size:19px;font-weight:700}
 .ops{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -195,10 +211,10 @@ strong{font-weight:800}
 .ver:empty{display:none}
 .bien-q .ver{color:var(--ok)}
 .error-q .ver{color:var(--mal)}
-.js .resp{display:none}
-.js .hecha .resp{display:block}
-.prog{font-weight:700;color:var(--suave);font-size:16px}
-html:not(.js) .prog{display:none}
+.resp .sig{margin-top:12px}
+.js .resp{visibility:hidden;position:relative}
+.js .act.hecha .resp{visibility:visible}
+.js .act:not(.hecha) .resp::before{content:"Elige una respuesta para ver la explicación.";position:absolute;left:2px;top:12px;visibility:visible;font-size:15.5px;color:var(--suave)}
 .aviso{padding:10px 14px;border-radius:12px;background:var(--lila)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .puntaje{margin:18px 0 0;padding:22px 18px;border:2px solid var(--tapa);border-radius:18px;background:var(--lila);text-align:center}
@@ -209,40 +225,49 @@ html:not(.js) .prog{display:none}
 .btn:hover{background:var(--canto)}
 .cierre{text-align:center;background:var(--lila);border:0;border-radius:22px;padding:30px 20px;margin:12px 0 40px}
 .cierre h2::after{margin-left:auto;margin-right:auto}
-@media (min-width:700px){body{font-size:19px}.logo{width:104px}.veinte{padding:32px 30px}.avatar{width:210px;height:210px}}
+section>p,.veinte,.quiz>*{max-width:44rem}
+@media (min-width:700px){body{font-size:19px}.logo{width:104px}.veinte{padding:32px 30px}.avatar{width:210px;height:210px}.kw{grid-template-columns:1fr 1fr}.kw>div:last-child:nth-child(odd){grid-column:1/-1}.par{grid-template-columns:1fr 1fr;gap:14px}}
+@media (min-width:900px){.in,main{max-width:60rem}.cols{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}`;
 
 // Sin JavaScript la página es solo lectura: las respuestas se ven siempre.
 const JS = `(function(){
 var n=0;
 document.querySelectorAll('[data-quiz]').forEach(function(qz){
-var ps=[].slice.call(qz.querySelectorAll('.preg')),prog=qz.querySelector('[data-prog]'),est=qz.querySelector('[data-estado]'),pun=qz.querySelector('[data-puntaje]'),ac=0,he=0;
-function actualiza(){prog.textContent='Respondidas '+he+' de '+ps.length+' · Aciertos '+ac}
-function responde(p,lis,i){
-if(p.classList.contains('hecha'))return;
-var c=+p.getAttribute('data-correcta'),ok=i===c;
-p.classList.add('hecha',ok?'bien-q':'error-q');he++;if(ok)ac++;
-lis.forEach(function(li,j){var b=li.querySelector('button'),m=li.querySelector('.marca');b.setAttribute('aria-disabled','true');
-if(j===c){li.classList.add('ok');m.textContent=j===i?'✓ Correcta · tu respuesta':'✓ Respuesta correcta'}
-else if(j===i){li.classList.add('mal');m.textContent='✗ Incorrecta · tu respuesta'}});
-p.querySelector('.ver').textContent=ok?'✓ ¡Correcto!':'✗ Incorrecto';
-est.textContent=(ok?'Correcto. ':'Incorrecto. ')+p.querySelector('.resp').textContent.replace(/\\s+/g,' ').trim();
-actualiza();
-if(he===ps.length){
+var ps=[].slice.call(qz.querySelectorAll('.preg')),lista=qz.querySelector('.preguntas'),est=qz.querySelector('[data-estado]'),pun=qz.querySelector('[data-puntaje]'),ac=0,k=0;
+function ve(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}
+function mide(){if(lista.hidden)return;
+var c=lista.cloneNode(true);c.style.minHeight='0';lista.parentNode.insertBefore(c,lista.nextSibling);
+[].forEach.call(c.querySelectorAll('.preg'),function(p){p.querySelector('.ver').textContent='✗ Incorrecto';var m=p.querySelectorAll('.marca');m[0].textContent=m[1].textContent='✗ Incorrecta · tu respuesta'});
+var h=c.offsetHeight;c.remove();lista.style.minHeight=h+'px'}
+function muestra(i){k=i;ps.forEach(function(p,j){p.classList.toggle('act',j===i)});ve(ps[i])}
+function fin(){
 var r=ac/ps.length;
 qz.querySelector('[data-cifra]').textContent=ac+' de '+ps.length;
 qz.querySelector('[data-pmsg]').textContent=ac===ps.length?'¡Perfecto! Dominas este tema.':r>=.75?'Muy bien. Repasa las explicaciones de las que fallaste.':r>=.5?'Vas bien. Lee otra vez la lección y repite el quiz.':'Lee la lección con calma y vuelve a intentarlo.';
-pun.hidden=false;pun.focus();
-est.textContent='Terminaste el quiz. Tu puntaje: '+ac+' de '+ps.length+'.'}}
-ps.forEach(function(p){var lis=[].slice.call(p.querySelectorAll('.ops li'));
+lista.hidden=true;pun.hidden=false;ve(pun);
+est.textContent='Terminaste el quiz. Tu puntaje: '+ac+' de '+ps.length+'.'}
+function responde(p,lis,i){
+if(p.classList.contains('hecha'))return;
+var c=+p.getAttribute('data-correcta'),ok=i===c;
+p.classList.add('hecha',ok?'bien-q':'error-q');if(ok)ac++;
+lis.forEach(function(li,j){var b=li.querySelector('button'),m=li.querySelector('.marca');b.setAttribute('aria-disabled','true');b.tabIndex=-1;
+if(j===c){li.classList.add('ok');m.textContent=j===i?'✓ Correcta · tu respuesta':'✓ Respuesta correcta'}
+else if(j===i){li.classList.add('mal');m.textContent='✗ Incorrecta · tu respuesta'}});
+p.querySelector('.ver').textContent=ok?'✓ ¡Correcto!':'✗ Incorrecto';
+est.textContent=(ok?'Correcto. ':'Incorrecto. ')+[].map.call(p.querySelectorAll('.resp p:not(.ver)'),function(x){return x.textContent}).join(' ').replace(/\\s+/g,' ').trim()}
+ps.forEach(function(p,n){var lis=[].slice.call(p.querySelectorAll('.ops li')),s=document.createElement('button');
 lis.forEach(function(li,i){var b=document.createElement('button');b.type='button';
 while(li.childNodes.length)b.appendChild(li.childNodes[0]);li.appendChild(b);
-b.addEventListener('click',function(){responde(p,lis,i)})})});
+b.addEventListener('click',function(){responde(p,lis,i)})});
+s.type='button';s.className='btn sig';s.textContent=n<ps.length-1?'Siguiente':'Ver mi puntaje';
+s.addEventListener('click',function(){n<ps.length-1?muestra(n+1):fin()});
+p.querySelector('.resp').appendChild(s)});
 qz.querySelector('[data-repetir]').addEventListener('click',function(){
 ps.forEach(function(p){p.classList.remove('hecha','bien-q','error-q');p.querySelector('.ver').textContent='';
-p.querySelectorAll('.ops li').forEach(function(li){li.classList.remove('ok','mal');li.querySelector('.marca').textContent='';li.querySelector('button').removeAttribute('aria-disabled')})});
-ac=he=0;pun.hidden=true;actualiza();est.textContent='Quiz reiniciado.';
-var b=ps[0].querySelector('button');qz.scrollIntoView();b.focus()});
+p.querySelectorAll('.ops li').forEach(function(li){li.classList.remove('ok','mal');li.querySelector('.marca').textContent='';var b=li.querySelector('button');b.removeAttribute('aria-disabled');b.removeAttribute('tabindex')})});
+ac=0;pun.hidden=true;lista.hidden=false;est.textContent='Quiz reiniciado.';mide();muestra(0)});
+mide();window.addEventListener('resize',mide);if(document.fonts)document.fonts.ready.then(mide);
 });})();`;
 
 function paginaGramatica(l) {
@@ -292,32 +317,39 @@ function paginaGramatica(l) {
 <p>${rico(l.resumen.regla)}</p>
 <div class="caja"><p class="en">${ing(l.resumen.ejemplo.en)}</p><p class="es">${rico(l.resumen.ejemplo.es)}</p></div>
 </section>
+<nav class="atajos" aria-label="Atajos de la lección"><a href="#s-errores">Ver los errores típicos</a><a href="#quiz-1">Ir al quiz</a></nav>
 
 <section aria-labelledby="s-forma">
 <h2 id="s-forma">Cómo se forma</h2>${l.formacion.intro ? `\n<p>${rico(l.formacion.intro)}</p>` : ''}
+<div class="cols">
 ${l.formacion.formas.map((f) => `<div class="tarjeta">
 <h3>${esc(f.nombre)}</h3>
 <p class="formula">${rico(f.formula)}</p>
 ${ejemplos(f.ejemplos)}${f.nota ? `\n<p class="nota">${rico(f.nota)}</p>` : ''}
 </div>`).join('\n')}
+</div>
 </section>
 
 <section aria-labelledby="s-usos">
 <h2 id="s-usos">Cuándo se usa</h2>
+<div class="cols">
 ${l.usos.map((u) => `<div class="tarjeta">
 <h3>${esc(u.titulo)}</h3>
 <p>${rico(u.texto)}</p>
 ${ejemplos(u.ejemplos)}
 </div>`).join('\n')}
+</div>
 </section>
 
 <section aria-labelledby="s-errores">
-<h2 id="s-errores">El error que cometemos en español</h2>
+<h2 id="s-errores">${l.errores.length > 1 ? 'Los errores que cometemos en español' : 'El error que cometemos en español'}</h2>
 <img class="avatar" src="/ilustraciones/dudas.webp" width="820" height="820" loading="lazy" alt="Personaje de BLANG con gafas de sol, sonriente, que mira un mensaje en su celular.">
 ${l.errores.map((e, i) => `<div class="tarjeta">
 <h3>Error ${i + 1}</h3>
+<div class="par">
 <p class="linea l-mal"><span class="etq"><span aria-hidden="true">✗ </span>Incorrecto</span><span class="en">${ing(e.incorrecto)}</span></p>
 <p class="linea l-bien"><span class="etq"><span aria-hidden="true">✓ </span>Correcto</span><span class="en">${ing(e.correcto)}</span></p>
+</div>
 <p class="porque"><strong>Por qué:</strong> ${rico(e.porque)}</p>
 </div>`).join('\n')}
 </section>
@@ -328,7 +360,7 @@ ${l.errores.map((e, i) => `<div class="tarjeta">
 ${l.palabras.map((p) => `<div>
 <dt lang="en">${esc(p.palabra)}</dt>
 <dd>${rico(p.uso)}</dd>
-<dd><p class="en">${ing(p.ejemplo.en)}</p><p class="es">${rico(p.ejemplo.es)}</p></dd>
+<dd>${(p.ejemplos ?? [p.ejemplo]).map((e) => `<p class="en">${ing(e.en)}</p><p class="es">${rico(e.es)}</p>`).join('')}</dd>
 </div>`).join('\n')}
 </dl>
 </section>
