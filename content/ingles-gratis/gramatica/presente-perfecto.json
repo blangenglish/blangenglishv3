@@ -1,37 +1,234 @@
 {
   "borrador": true,
-  "titulo": "Presente perfecto en inglés: cuándo y cómo usarlo",
-  "descripcion": "Aprende el presente perfecto en inglés con have y has, ejemplos traducidos y dos preguntas para practicar.",
-  "secciones": [
+  "nivel": "B1",
+  "titulo": "Presente perfecto en inglés: cuándo usarlo",
+  "descripcion": "Aprende cuándo usar el presente perfecto en inglés, cómo se forma y qué errores evitar. Con ejemplos traducidos y dos quizzes con respuestas.",
+  "resumen": {
+    "regla": "Usa el presente perfecto cuando algo del pasado todavía importa hoy. Se forma con **have/has** + participio.",
+    "ejemplo": { "en": "I **have lost** my phone.", "es": "He perdido mi teléfono." }
+  },
+  "formacion": {
+    "intro": "Siempre lleva dos piezas: el auxiliar have o has, y el participio del verbo. Con he, she e it usas has. Con todos los demás, have.",
+    "formas": [
+      {
+        "nombre": "Afirmativa",
+        "formula": "Sujeto + **have/has** + participio",
+        "ejemplos": [
+          { "en": "They **have arrived**.", "es": "Ellos han llegado." },
+          { "en": "She **has called** me.", "es": "Ella me ha llamado." }
+        ],
+        "nota": "En conversación se acorta: I've, we've, she's, they've."
+      },
+      {
+        "nombre": "Negativa",
+        "formula": "Sujeto + **have/has + not** + participio",
+        "ejemplos": [
+          { "en": "We **haven't eaten**.", "es": "No hemos comido." },
+          { "en": "He **hasn't answered**.", "es": "Él no ha respondido." }
+        ],
+        "nota": "haven't = have not. hasn't = has not."
+      },
+      {
+        "nombre": "Pregunta",
+        "formula": "**Have/Has** + sujeto + participio?",
+        "ejemplos": [
+          { "en": "**Have you seen** this film?", "es": "¿Has visto esta película?" },
+          { "en": "**Has she finished**?", "es": "¿Ha terminado ella?" }
+        ],
+        "nota": "Respuestas cortas: Yes, I have. / No, she hasn't."
+      }
+    ]
+  },
+  "usos": [
     {
-      "titulo": "Cómo se forma",
-      "parrafos": [
-        "Se forma con have o has y el participio del verbo. Usamos has con he, she e it, y have con los demás sujetos."
+      "titulo": "Experiencias de vida",
+      "texto": "Cuentas algo que has hecho (o que nunca has hecho) en tu vida. No dices cuándo pasó.",
+      "ejemplos": [
+        { "en": "I **have visited** Cartagena twice.", "es": "He visitado Cartagena dos veces." },
+        { "en": "He **has never tried** sushi.", "es": "Él nunca ha probado el sushi." }
       ]
     },
     {
-      "titulo": "Cuándo se usa",
-      "parrafos": [
-        "Sirve para hablar de algo que ya pasó y que sigue importando ahora, sin decir cuándo ocurrió."
+      "titulo": "Situaciones que siguen hoy",
+      "texto": "Algo empezó en el pasado y todavía es verdad. Aquí aparecen for y since.",
+      "ejemplos": [
+        { "en": "We **have lived** here since 2019.", "es": "Vivimos aquí desde 2019." },
+        { "en": "She **has worked** at the bank for ten years.", "es": "Ella trabaja en el banco desde hace diez años." }
+      ]
+    },
+    {
+      "titulo": "Resultados en el presente",
+      "texto": "La acción ya terminó, pero su resultado se ve o se siente ahora.",
+      "ejemplos": [
+        { "en": "The taxi **has arrived**.", "es": "El taxi ya llegó, está aquí." },
+        { "en": "I **have forgotten** her name.", "es": "He olvidado su nombre." }
       ]
     }
   ],
-  "ejemplos": [
-    { "en": "I have visited London.", "es": "He visitado Londres." },
-    { "en": "She has finished her homework.", "es": "Ella ha terminado su tarea." }
-  ],
-  "quiz": [
+  "errores": [
     {
-      "pregunta": "Completa la frase: She ___ finished her homework.",
-      "opciones": ["have", "has", "is"],
-      "correcta": 1,
-      "explicacion": "Con she usamos has: she has finished."
+      "incorrecto": "I live here since 2020.",
+      "correcto": "I **have lived** here since 2020.",
+      "porque": "En español dices «vivo aquí desde 2020», en presente. En inglés, si algo empezó antes y sigue hoy, necesitas presente perfecto."
     },
     {
-      "pregunta": "¿Cuál frase está en presente perfecto?",
-      "opciones": ["I visited London.", "I have visited London.", "I visit London."],
-      "correcta": 1,
-      "explicacion": "El presente perfecto lleva have o has más el participio: have visited."
+      "incorrecto": "I have seen her yesterday.",
+      "correcto": "I **saw** her yesterday.",
+      "porque": "Con ayer, la semana pasada o el año pasado hablas de un momento terminado. Ahí usas pasado simple, aunque en español digas «la he visto ayer»."
+    },
+    {
+      "incorrecto": "I haven't never seen this show.",
+      "correcto": "I have **never** seen this show.",
+      "porque": "En inglés no se juntan dos negaciones. Never ya es negativo, así que el verbo va en afirmativo. En español sí decimos «no lo he visto nunca»."
+    }
+  ],
+  "palabras": [
+    {
+      "palabra": "for",
+      "uso": "Por cuánto tiempo. Va con una duración: two years, ten minutes.",
+      "ejemplo": { "en": "I have studied English **for** two years.", "es": "Llevo dos años estudiando inglés." }
+    },
+    {
+      "palabra": "since",
+      "uso": "Desde cuándo. Va con un punto de inicio: Monday, 2019, last year.",
+      "ejemplo": { "en": "She has been here **since** Monday.", "es": "Ella está aquí desde el lunes." }
+    },
+    {
+      "palabra": "ever",
+      "uso": "Alguna vez. Se usa sobre todo en preguntas.",
+      "ejemplo": { "en": "Have you **ever** ridden a horse?", "es": "¿Has montado a caballo alguna vez?" }
+    },
+    {
+      "palabra": "never",
+      "uso": "Nunca. Va antes del participio y el verbo queda en afirmativo.",
+      "ejemplo": { "en": "They have **never** been late.", "es": "Ellos nunca han llegado tarde." }
+    },
+    {
+      "palabra": "already",
+      "uso": "Ya. Va en frases afirmativas, entre have/has y el participio.",
+      "ejemplo": { "en": "I have **already** paid.", "es": "Ya he pagado." }
+    },
+    {
+      "palabra": "yet",
+      "uso": "Todavía. Va al final, en negativas y en preguntas.",
+      "ejemplo": { "en": "He hasn't called **yet**.", "es": "Todavía no ha llamado." }
+    },
+    {
+      "palabra": "just",
+      "uso": "Hace un momento. Va entre have/has y el participio.",
+      "ejemplo": { "en": "We have **just** arrived.", "es": "Acabamos de llegar." }
+    }
+  ],
+  "quizzes": [
+    {
+      "titulo": "Quiz 1 · Completa la frase",
+      "instruccion": "Elige la opción que completa bien cada frase. Verás la respuesta al instante.",
+      "etiqueta": "Completa la frase",
+      "preguntas": [
+        {
+          "enunciado": "My brother ___ in Chile since March.",
+          "opciones": ["lives", "lived", "has lived", "is living"],
+          "correcta": 2,
+          "explicacion": "Since marca desde cuándo empezó algo que sigue hoy. Para eso usas presente perfecto: has lived."
+        },
+        {
+          "enunciado": "We ___ the exam results yet.",
+          "opciones": ["hasn't received", "haven't received", "don't receive", "didn't received"],
+          "correcta": 1,
+          "explicacion": "Con we usas haven't + participio. Hasn't es solo para he, she e it."
+        },
+        {
+          "enunciado": "___ you ever tried Colombian coffee?",
+          "opciones": ["Do", "Did", "Has", "Have"],
+          "correcta": 3,
+          "explicacion": "En las preguntas, have va antes del sujeto: Have you ever + participio? Con you no se usa has."
+        },
+        {
+          "enunciado": "Carlos ___ English for three years, and he still takes classes.",
+          "opciones": ["is studying", "has studied", "studies", "studied"],
+          "correcta": 1,
+          "explicacion": "For + una duración que llega hasta hoy pide presente perfecto. Still confirma que sigue estudiando."
+        },
+        {
+          "enunciado": "I have never ___ a snake.",
+          "opciones": ["saw", "see", "seeing", "seen"],
+          "correcta": 3,
+          "explicacion": "Después de have va el participio. El participio de see es seen."
+        },
+        {
+          "enunciado": "My parents ___ never been to the beach.",
+          "opciones": ["has", "is", "have", "did"],
+          "correcta": 2,
+          "explicacion": "My parents equivale a they, así que va have. Has es solo para he, she e it."
+        },
+        {
+          "enunciado": "We have waited ___ two hours.",
+          "opciones": ["since", "for", "during", "from"],
+          "correcta": 1,
+          "explicacion": "Two hours es una duración, no un punto de inicio. Con duraciones usas for. Since va con un momento, como Monday o 2019."
+        },
+        {
+          "enunciado": "—Have you finished the report? —No, I ___.",
+          "opciones": ["haven't", "hasn't", "didn't", "don't"],
+          "correcta": 0,
+          "explicacion": "La respuesta corta repite el auxiliar de la pregunta: Have you…? → No, I haven't."
+        }
+      ]
+    },
+    {
+      "titulo": "Quiz 2 · Corrige la frase",
+      "instruccion": "Cada frase tiene un error. Elige la versión correcta.",
+      "etiqueta": "Frase con error",
+      "preguntas": [
+        {
+          "enunciado": "She has visit Peru three times.",
+          "opciones": ["She have visited Peru three times.", "She has visited Peru three times.", "She visited has Peru three times.", "She is visited Peru three times."],
+          "correcta": 1,
+          "explicacion": "Después de has va el participio. En los verbos regulares termina en -ed: visited."
+        },
+        {
+          "enunciado": "Has ever Pedro cooked paella?",
+          "opciones": ["Has Pedro ever cooked paella?", "Has Pedro cooked ever paella?", "Does Pedro ever cooked paella?", "Have Pedro ever cooked paella?"],
+          "correcta": 0,
+          "explicacion": "El orden es Has + sujeto + ever + participio. Con Pedro (he) usas has, no have."
+        },
+        {
+          "enunciado": "My friends haven't called me since two weeks.",
+          "opciones": ["My friends hasn't called me for two weeks.", "My friends haven't call me since two weeks.", "My friends haven't called me for two weeks.", "My friends didn't called me for two weeks."],
+          "correcta": 2,
+          "explicacion": "Two weeks es una duración, así que va for. Since necesita un punto de inicio, como Monday."
+        },
+        {
+          "enunciado": "He has never drank tea.",
+          "opciones": ["He has never drinked tea.", "He have never drunk tea.", "He has never drink tea.", "He has never drunk tea."],
+          "correcta": 3,
+          "explicacion": "Drink es irregular: drink, drank, drunk. Después de has necesitas el participio: drunk."
+        },
+        {
+          "enunciado": "My neighbors has bought a new car.",
+          "opciones": ["My neighbors have buy a new car.", "My neighbors have bought a new car.", "My neighbors has buyed a new car.", "My neighbors are bought a new car."],
+          "correcta": 1,
+          "explicacion": "My neighbors equivale a they, así que va have, no has. Y bought es el participio de buy."
+        },
+        {
+          "enunciado": "We not have finished the project yet.",
+          "opciones": ["We haven't finished the project yet.", "We don't have finished the project yet.", "We hasn't finished the project yet.", "We not has finished the project yet."],
+          "correcta": 0,
+          "explicacion": "La negativa se forma con haven't (have not) + participio. No se usa don't con este tiempo."
+        },
+        {
+          "enunciado": "I have visited my grandmother last Sunday.",
+          "opciones": ["I have visited my grandmother on last Sunday.", "I visit my grandmother last Sunday.", "I visited my grandmother last Sunday.", "I am visited my grandmother last Sunday."],
+          "correcta": 2,
+          "explicacion": "Last Sunday es un momento terminado y concreto. Con esa marca de tiempo usas pasado simple: visited."
+        },
+        {
+          "enunciado": "Did you ever been to Mexico?",
+          "opciones": ["Do you ever been to Mexico?", "Have you ever be to Mexico?", "Are you ever been to Mexico?", "Have you ever been to Mexico?"],
+          "correcta": 3,
+          "explicacion": "Para preguntar por experiencias usas Have you ever + participio. El participio de be es been."
+        }
+      ]
     }
   ]
 }
