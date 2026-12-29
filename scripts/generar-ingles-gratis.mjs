@@ -15,7 +15,19 @@ const SITIO = 'https://www.blangenglish.com'; // siempre www, sin barra final
 const TEST_NIVEL = `${SITIO}/#/nivel-ingles`; // el test abre sin cuenta ni login
 const GA_ID = 'G-RTTY906M6D'; // el mismo de index.html
 const CATEGORIAS = { gramatica: 'Gramática', vocabulario: 'Vocabulario', lectura: 'Lectura', escritura: 'Escritura' };
+// Texto de la página de cada sección (solo se genera si tiene lecciones).
+const SECCIONES = {
+  gramatica: { h1: 'Gramática en inglés', intro: 'Repasa un tema de gramática cuando lo necesites. Cada lección explica la regla en español, con ejemplos y quizzes.', desc: 'Lecciones de gramática en inglés con explicación en español, ejemplos y quizzes gratis, del A1 al C1.' },
+  vocabulario: { h1: 'Vocabulario en inglés', intro: 'Aprende palabras y expresiones por tema, con su traducción, ejemplos y quizzes para practicar.', desc: 'Lecciones de vocabulario en inglés con traducción, ejemplos y quizzes gratis, del A1 al C1.' },
+  lectura: { h1: 'Lectura en inglés', intro: 'Lee textos de tu nivel y comprueba con preguntas que entendiste.', desc: 'Lecturas en inglés por nivel, con explicación en español y preguntas para practicar, del A1 al C1.' },
+  escritura: { h1: 'Escritura en inglés', intro: 'Aprende a escribir mejor en inglés, con modelos, explicación en español y práctica.', desc: 'Lecciones de escritura en inglés con modelos, explicación en español y práctica gratis, del A1 al C1.' },
+};
+const NIVELES = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const EN_PRODUCCION = process.env.VERCEL_ENV === 'production';
+const INGLES_GRATIS = '/ingles-gratis'; // ruta pública de la portada; sin barra final, como el canónico
+const H1_PORTADA = 'Inglés gratis: gramática, vocabulario, lectura y escritura';
+const FRASE_PORTADA = 'Repasa un tema cuando lo necesites, con explicación en español y quizzes.';
+const RECIENTES = 6; // cuántas lecciones salen en «Lecciones recientes»
 
 // Texto seguro; **así** se resalta (se escapa primero, así que no entra HTML ajeno).
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -30,7 +42,7 @@ function validarGramatica(d, falta) {
     if (!texto(e?.en)) falta(`${ruta}.en`);
     if (!texto(e?.es)) falta(`${ruta}.es`);
   };
-  if (!/^(A1|A2|B1|B2|C1|C2)$/.test(d.nivel ?? '')) falta('nivel', 'debe ser A1, A2, B1, B2, C1 o C2');
+  if (!NIVELES.includes(d.nivel)) falta('nivel', `debe ser ${NIVELES.join(', ')}`);
   if (!texto(d.resumen?.regla)) falta('resumen.regla');
   ejemplo(d.resumen?.ejemplo, 'resumen.ejemplo');
 
@@ -138,6 +150,16 @@ img{max-width:100%;height:auto}
 .ir:hover{background:var(--lila)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--tapa);outline-offset:2px}
 .ruta{margin:24px 0 0;font-size:15px;font-weight:700;color:var(--suave)}
+.ruta a{color:var(--tapa)}
+.intro{margin:0 0 4px;max-width:44rem;color:var(--suave)}
+.h1-portada{margin-top:32px}
+.lecs,.accesos{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lec,.acceso{display:block;height:100%;padding:16px 18px;border:2px solid var(--lila2);border-radius:18px;color:inherit;text-decoration:none;background:#fff}
+.lec:hover,.acceso:hover{border-color:var(--tapa);background:var(--lila)}
+.lec__m{display:block;font-size:14px;font-weight:800;color:var(--tapa)}
+.lec__t{display:block;font:700 20px/1.25 "Baloo 2",system-ui,sans-serif}
+.lec__d{display:block;margin-top:4px;font-size:16px;line-height:1.5;color:var(--suave)}
+.bor{color:var(--mal)}
 h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.15;margin:0}
 h1{font-size:clamp(32px,9vw,46px);font-weight:800;margin:10px 0 8px}
 section{padding:36px 0;border-top:1px solid var(--lila2)}
@@ -227,7 +249,8 @@ strong{font-weight:800}
 .cierre h2::after{margin-left:auto;margin-right:auto}
 section>p,.veinte,.quiz>*{max-width:44rem}
 @media (min-width:700px){body{font-size:19px}.logo{width:104px}.veinte{padding:32px 30px}.avatar{width:210px;height:210px}.kw{grid-template-columns:1fr 1fr}.kw>div:last-child:nth-child(odd){grid-column:1/-1}.par{grid-template-columns:1fr 1fr;gap:14px}}
-@media (min-width:900px){.in,main{max-width:60rem}.cols{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}}
+@media (min-width:600px){.lecs,.accesos{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){.in,main{max-width:60rem}.quiz{padding-left:calc((100% - 44rem)/2);padding-right:calc((100% - 44rem)/2)}.cols{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}`;
 
 // Sin JavaScript la página es solo lectura: las respuestas se ven siempre.
@@ -270,10 +293,10 @@ ac=0;pun.hidden=true;lista.hidden=false;est.textContent='Quiz reiniciado.';mide(
 mide();window.addEventListener('resize',mide);if(document.fonts)document.fonts.ready.then(mide);
 });})();`;
 
-function paginaGramatica(l) {
-  const url = `${SITIO}/ingles-gratis/${l.categoria}/${l.slug}`;
-  const titulo = `${l.titulo} | BLANG English Academy`;
-  const ruta = `Inglés gratis › ${CATEGORIAS[l.categoria]} › ${l.nivel}`;
+// ── Piezas comunes: documento, ruta con enlaces, invitación al test ──────────
+// Todas las páginas (portada, secciones y lecciones) salen de aquí.
+function documento({ titulo, descripcion, url, tipo = 'article', noindex = false, cuerpo, js = '' }) {
+  const t = `${titulo} | BLANG English Academy`;
   const ga = EN_PRODUCCION
     ? `\n<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>`
     : '';
@@ -282,19 +305,19 @@ function paginaGramatica(l) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titulo)}</title>
-<meta name="description" content="${esc(l.descripcion)}">
-<link rel="canonical" href="${url}">${l.borrador ? '\n<meta name="robots" content="noindex, nofollow">' : ''}
-<meta property="og:type" content="article">
+<title>${esc(t)}</title>
+<meta name="description" content="${esc(descripcion)}">
+<link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex, nofollow">' : ''}
+<meta property="og:type" content="${tipo}">
 <meta property="og:site_name" content="BLANG English Academy">
 <meta property="og:locale" content="es_CO">
-<meta property="og:title" content="${esc(titulo)}">
-<meta property="og:description" content="${esc(l.descripcion)}">
+<meta property="og:title" content="${esc(t)}">
+<meta property="og:description" content="${esc(descripcion)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITIO}/blang_logo.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="${esc(titulo)}">
-<meta name="twitter:description" content="${esc(l.descripcion)}">
+<meta name="twitter:title" content="${esc(t)}">
+<meta name="twitter:description" content="${esc(descripcion)}">
 <meta name="twitter:image" content="${SITIO}/blang_logo.png">
 <link rel="icon" type="image/png" href="/blang_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,7 +332,88 @@ function paginaGramatica(l) {
 <a class="ir" href="${SITIO}">Ir a BLANG</a>
 </div></header>
 <main>
-<p class="ruta">${esc(ruta)}</p>
+${cuerpo}
+</main>${js ? `\n<script>${js}</script>` : ''}
+</body>
+</html>
+`;
+}
+
+// Ruta de migas: todo es enlace menos el último tramo (la página donde estás).
+const migas = (tramos) => `<nav class="ruta" aria-label="Ruta de la página">${tramos.map((t, i) => (t.href && i < tramos.length - 1
+  ? `<a href="${t.href}">${esc(t.texto)}</a>`
+  : `<span${i === tramos.length - 1 ? ' aria-current="page"' : ''}>${esc(t.texto)}</span>`)).join(' <span aria-hidden="true">›</span> ')}</nav>`;
+
+const invitacion = () => `<section class="cierre" aria-labelledby="s-nivel">
+<h2 id="s-nivel">¿No sabes si este es tu nivel?</h2>
+<a class="btn" href="${TEST_NIVEL}">Hacer el test gratis</a>
+</section>`;
+
+const rutaLeccion = (l) => `${INGLES_GRATIS}/${l.categoria}/${l.slug}`;
+
+// Tarjeta-enlace de una lección en una lista (secciones y portada).
+const itemLeccion = (l, conCategoria) => `<li><a class="lec" href="${rutaLeccion(l)}/">
+<span class="lec__m">${esc(conCategoria ? `${CATEGORIAS[l.categoria]} · ${l.nivel}` : l.nivel)}${l.borrador ? ' · <span class="bor">Borrador</span>' : ''}</span>
+<span class="lec__t">${esc(l.titulo)}</span>
+<span class="lec__d">${esc(l.descripcion)}</span>
+</a></li>`;
+
+// Portada y secciones reciben solo las lecciones que se muestran (en producción, sin borradores).
+const sinPublicar = (ls) => !ls.some((l) => !l.borrador); // todas son borradores → la página no se indexa
+
+function paginaPortada(ls) {
+  const secciones = Object.keys(CATEGORIAS).filter((c) => ls.some((l) => l.categoria === c));
+  const recientes = [...ls].sort((a, b) => b.fecha.localeCompare(a.fecha) || a.titulo.localeCompare(b.titulo, 'es')).slice(0, RECIENTES);
+  return documento({
+    titulo: H1_PORTADA,
+    descripcion: 'Repasa inglés cuando lo necesites: lecciones de gramática, vocabulario, lectura y escritura con explicación en español y quizzes gratis.',
+    url: `${SITIO}${INGLES_GRATIS}`,
+    tipo: 'website',
+    noindex: sinPublicar(ls),
+    cuerpo: `<h1 class="h1-portada">${esc(H1_PORTADA)}</h1>
+<p class="intro">${esc(FRASE_PORTADA)}</p>
+
+<section aria-labelledby="s-sec">
+<h2 id="s-sec">Elige una sección</h2>
+<ul class="accesos">
+${secciones.map((c) => { const n = ls.filter((l) => l.categoria === c).length; return `<li><a class="acceso" href="${INGLES_GRATIS}/${c}/"><span class="lec__t">${esc(CATEGORIAS[c])}</span><span class="lec__m">${n} ${n === 1 ? 'lección' : 'lecciones'}</span></a></li>`; }).join('\n')}
+</ul>
+</section>
+
+<section aria-labelledby="s-rec">
+<h2 id="s-rec">Lecciones recientes</h2>
+<ul class="lecs">
+${recientes.map((l) => itemLeccion(l, true)).join('\n')}
+</ul>
+</section>
+
+${invitacion()}`,
+  });
+}
+
+function paginaSeccion(categoria, ls) {
+  const s = SECCIONES[categoria];
+  return documento({
+    titulo: s.h1,
+    descripcion: s.desc,
+    url: `${SITIO}${INGLES_GRATIS}/${categoria}`,
+    tipo: 'website',
+    noindex: sinPublicar(ls),
+    cuerpo: `${migas([{ texto: 'Inglés gratis', href: `${INGLES_GRATIS}/` }, { texto: CATEGORIAS[categoria] }])}
+<h1>${esc(s.h1)}</h1>
+<p class="intro">${esc(s.intro)}</p>
+${NIVELES.filter((n) => ls.some((l) => l.nivel === n)).map((n) => `
+<section aria-labelledby="n-${n}">
+<h2 id="n-${n}">Nivel ${n}</h2>
+<ul class="lecs">
+${ls.filter((l) => l.nivel === n).sort((a, b) => a.titulo.localeCompare(b.titulo, 'es')).map((l) => itemLeccion(l, false)).join('\n')}
+</ul>
+</section>`).join('\n')}`,
+  });
+}
+
+function paginaGramatica(l) {
+  const cuerpo = `${migas([{ texto: 'Inglés gratis', href: `${INGLES_GRATIS}/` }, { texto: CATEGORIAS[l.categoria], href: `${INGLES_GRATIS}/${l.categoria}/` }, { texto: l.nivel }])}
 <h1>${esc(l.titulo)}</h1>
 
 <section class="veinte" aria-labelledby="s-20">
@@ -367,15 +471,8 @@ ${l.palabras.map((p) => `<div>
 
 ${l.quizzes.map((q, i) => quiz(q, i + 1, 'quiz')).join('\n\n')}
 
-<section class="cierre" aria-labelledby="s-nivel">
-<h2 id="s-nivel">¿No sabes si este es tu nivel?</h2>
-<a class="btn" href="${TEST_NIVEL}">Hacer el test gratis</a>
-</section>
-</main>
-<script>${JS}</script>
-</body>
-</html>
-`;
+${invitacion()}`;
+  return documento({ titulo: l.titulo, descripcion: l.descripcion, url: `${SITIO}${rutaLeccion(l)}`, noindex: l.borrador, cuerpo, js: JS });
 }
 
 const PLANTILLAS = { gramatica: { validar: validarGramatica, pagina: paginaGramatica } };
@@ -405,6 +502,7 @@ for (const categoria of readdirSync(CONTENIDO, { withFileTypes: true })) {
     if (typeof d.borrador !== 'boolean') falta('borrador', 'debe ser true o false');
     if (!texto(d.titulo)) falta('titulo');
     if (!texto(d.descripcion)) falta('descripcion');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha ?? '')) falta('fecha', 'debe ser AAAA-MM-DD (ordena «Lecciones recientes»)');
     PLANTILLAS[categoria.name].validar(d, falta);
     lecciones.push({ ...d, categoria: categoria.name, slug });
   }
@@ -428,9 +526,26 @@ for (const l of generadas) {
   writeFileSync(join(carpeta, 'index.html'), PLANTILLAS[l.categoria].pagina(l));
 }
 
-// Sitemap: el inicio y las lecciones que no son borrador.
-const urls = [SITIO, ...lecciones.filter((l) => !l.borrador).map((l) => `${SITIO}/ingles-gratis/${l.categoria}/${l.slug}`)];
+// Portada y secciones: salen de las mismas lecciones que se muestran (en producción, sin borradores).
+// Una sección sin lecciones no se genera; sin ninguna lección tampoco hay portada.
+const seccionesConLecciones = Object.keys(CATEGORIAS).filter((c) => generadas.some((l) => l.categoria === c));
+if (generadas.length) {
+  mkdirSync(join(DIST, 'ingles-gratis'), { recursive: true });
+  writeFileSync(join(DIST, 'ingles-gratis', 'index.html'), paginaPortada(generadas));
+  for (const c of seccionesConLecciones) {
+    writeFileSync(join(DIST, 'ingles-gratis', c, 'index.html'), paginaSeccion(c, generadas.filter((l) => l.categoria === c)));
+  }
+}
+
+// Sitemap: el inicio, las lecciones que no son borrador y las páginas que las listan.
+const publicadas = lecciones.filter((l) => !l.borrador);
+const urls = [
+  SITIO,
+  ...(publicadas.length ? [`${SITIO}${INGLES_GRATIS}`] : []),
+  ...Object.keys(CATEGORIAS).filter((c) => publicadas.some((l) => l.categoria === c)).map((c) => `${SITIO}${INGLES_GRATIS}/${c}`),
+  ...publicadas.map((l) => `${SITIO}${rutaLeccion(l)}`),
+];
 writeFileSync(join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 
-console.log(`Inglés gratis: ${generadas.length} página(s) generada(s), ${urls.length - 1} en el sitemap${EN_PRODUCCION ? ' (producción: sin borradores)' : ''}.`);
+console.log(`Inglés gratis: ${generadas.length} lección(es) + ${generadas.length ? 1 + seccionesConLecciones.length : 0} página(s) de portada/sección, ${urls.length - 1} URL(s) en el sitemap${EN_PRODUCCION ? ' (producción: sin borradores)' : ''}.`);

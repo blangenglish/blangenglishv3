@@ -108,7 +108,7 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 14px 18px 16px;
+  padding: 14px 14px 16px;
   border: 0;
   border-radius: var(--libro-radio-control) var(--libro-radio-control) 4px 4px;
   background: var(--libro-lila);
@@ -121,6 +121,7 @@
   cursor: pointer;
   transition: background 140ms ease, transform 140ms ease, color 140ms ease;
 }
+a.sep { text-decoration: none; }
 .sep:hover { background: var(--libro-lila-hondo); transform: translateY(2px); }
 .sep:active { transform: translateY(3px); }
 .sep__icono { font-size: 20px; line-height: 1; }
@@ -134,6 +135,24 @@
   transform: none;
 }
 .sep[aria-current='page']:hover { transform: none; }
+
+/* Con seis marcapáginas no caben junto al botón de cuenta por debajo de ~1240px:
+   pasan a una fila propia bajo la marca, como cintas planas con el icono al lado. */
+@media (min-width: 900px) and (max-width: 1239px) {
+  .libro__cabecera { flex-wrap: wrap; }
+  .libro__acceso { margin-left: auto; }
+  .libro__seps { order: 3; flex: 1 0 100%; margin-top: 6px; }
+  .sep {
+    border-radius: var(--libro-radio-control);
+    padding: 9px 14px;
+    font-size: var(--libro-t-chico);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .sep__icono { font-size: 17px; }
+  .sep[aria-current='page'] { clip-path: none; padding-bottom: 9px; }
+}
 
 .libro__acceso { flex: 0 0 auto; padding-top: 14px; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 10px; }
 
@@ -273,6 +292,10 @@
      posa sobre el lila de la tarjeta en vez de traer su propio recuadro. */
 }
 .programa__filete { background: color-mix(in srgb, var(--libro-tapa) 22%, transparent); }
+/* Una línea discreta bajo los programas: sin tarjeta, sin imagen, sin botón. */
+.repaso { margin: 4px 0 0; text-align: center; font-size: var(--libro-t-chico); color: var(--libro-tinta-suave, inherit); }
+.repaso a { color: var(--libro-tapa); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.repaso a:hover { color: var(--libro-tapa-honda, var(--libro-tapa)); }
 .programa__texto { min-width: 0; display: grid; gap: 6px; justify-items: start; }
 .programa h3 {
   font-family: var(--libro-fuente-titulo);

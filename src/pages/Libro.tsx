@@ -112,12 +112,18 @@ const Pregunta = () => (
   </svg>
 );
 
+const IconoLibro = () => (
+  <svg className="sep__icono" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
+    <path {...trazo} d="M12 6.5C10.3 5.2 7.9 4.6 4.5 4.8v12.6c3.4-.2 5.8.4 7.5 1.7 1.7-1.3 4.1-1.9 7.5-1.7V4.8c-3.4-.2-5.8.4-7.5 1.7zM12 6.5v12.6" />
+  </svg>
+);
+
 /* ── Los separadores ─────────────────────────────────────────────────── */
 
 const SEPARADORES = [
   { id: 'inicio', ruta: '/', icono: Casa, nombre: ['Inicio', 'Home'] },
-  { id: 'nivel', ruta: '/tu-nivel', icono: Barras, nombre: ['Conoce tu nivel de inglés', 'Find your English level'] },
-  { id: 'metodo', ruta: '/metodologia', icono: Birrete, nombre: ['Nuestra metodología', 'Our method'] },
+  { id: 'nivel', ruta: '/tu-nivel', icono: Barras, nombre: ['Tu nivel', 'Your level'] },
+  { id: 'metodo', ruta: '/metodologia', icono: Birrete, nombre: ['Metodología', 'Method'] },
   { id: 'planes', ruta: '/planes', icono: Capas, nombre: ['Planes', 'Plans'] },
   { id: 'preguntas', ruta: '/preguntas', icono: Pregunta, nombre: ['Preguntas', 'Questions'] },
 ];
@@ -252,6 +258,11 @@ function InicioDerecha({ lang, aPlanes }) {
           </button>
         </div>
       </article>
+
+      <p className="repaso">
+        {t(['¿Solo quieres repasar un tema?', 'Just want to review a topic?'], lang)}{' '}
+        <a href="/ingles-gratis/">{t(['Explora Inglés gratis', 'Explore Free English'], lang)}</a>
+      </p>
     </>
   );
 }
@@ -984,6 +995,11 @@ export default function Libro({ onOpenAuth }) {
                   {t(nombre, lang)}
                 </button>
               ))}
+              {/* Enlace normal, sin #: «Inglés gratis» son páginas estáticas fuera de la app. */}
+              <a className="sep" href="/ingles-gratis/">
+                <IconoLibro />
+                {t(['Inglés gratis', 'Free English'], lang)}
+              </a>
             </nav>
 
             <div className="libro__acceso">
