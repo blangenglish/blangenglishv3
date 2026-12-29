@@ -12,7 +12,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENIDO = join(RAIZ, 'content', 'ingles-gratis');
 const DIST = join(RAIZ, 'dist');
 const SITIO = 'https://www.blangenglish.com'; // siempre www, sin barra final
-const TEST_NIVEL = `${SITIO}/#/tu-nivel`;
+const TEST_NIVEL = `${SITIO}/#/nivel-ingles`; // el test abre sin cuenta ni login
 const GA_ID = 'G-RTTY906M6D'; // el mismo de index.html
 const CATEGORIAS = { gramatica: 'Gramática', vocabulario: 'Vocabulario', lectura: 'Lectura', escritura: 'Escritura' };
 const EN_PRODUCCION = process.env.VERCEL_ENV === 'production';
@@ -313,7 +313,7 @@ ${ejemplos(u.ejemplos)}
 
 <section aria-labelledby="s-errores">
 <h2 id="s-errores">El error que cometemos en español</h2>
-<img class="avatar" src="/ilustraciones/heroe-correccion.webp" width="820" height="820" loading="lazy" alt="Personaje de BLANG con gafas de sol que señala dos globos de texto: «I no am ready», incorrecto, y «I am not ready», correcto.">
+<img class="avatar" src="/ilustraciones/dudas.webp" width="820" height="820" loading="lazy" alt="Personaje de BLANG con gafas de sol, sonriente, que mira un mensaje en su celular.">
 ${l.errores.map((e, i) => `<div class="tarjeta">
 <h3>Error ${i + 1}</h3>
 <p class="linea l-mal"><span class="etq"><span aria-hidden="true">✗ </span>Incorrecto</span><span class="en">${ing(e.incorrecto)}</span></p>

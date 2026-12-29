@@ -138,16 +138,16 @@
           "explicacion": "Con we usas haven't + participio. Hasn't es solo para he, she e it."
         },
         {
-          "enunciado": "___ you ever tried Colombian coffee?",
-          "opciones": ["Do", "Did", "Has", "Have"],
+          "enunciado": "I'm not hungry. I have ___ had lunch.",
+          "opciones": ["yet", "ever", "for", "already"],
           "correcta": 3,
-          "explicacion": "En las preguntas, have va antes del sujeto: Have you ever + participio? Con you no se usa has."
+          "explicacion": "«Already» indica que algo ya pasó y va entre have y el participio."
         },
         {
-          "enunciado": "Carlos ___ English for three years, and he still takes classes.",
-          "opciones": ["is studying", "has studied", "studies", "studied"],
-          "correcta": 1,
-          "explicacion": "For + una duración que llega hasta hoy pide presente perfecto. Still confirma que sigue estudiando."
+          "enunciado": "I ___ my best friend since primary school.",
+          "opciones": ["have known", "know", "knew", "am knowing"],
+          "correcta": 0,
+          "explicacion": "Since marca desde cuándo empezó algo que sigue hoy, así que pide presente perfecto: have known. Know es un verbo de estado y no se usa en «am knowing»."
         },
         {
           "enunciado": "I have never ___ a snake.",
@@ -156,10 +156,10 @@
           "explicacion": "Después de have va el participio. El participio de see es seen."
         },
         {
-          "enunciado": "My parents ___ never been to the beach.",
-          "opciones": ["has", "is", "have", "did"],
+          "enunciado": "The bus has ___ left. We missed it by one minute.",
+          "opciones": ["yet", "ever", "just", "for"],
           "correcta": 2,
-          "explicacion": "My parents equivale a they, así que va have. Has es solo para he, she e it."
+          "explicacion": "«Just» indica que algo acaba de pasar."
         },
         {
           "enunciado": "We have waited ___ two hours.",
@@ -169,7 +169,7 @@
         },
         {
           "enunciado": "—Have you finished the report? —No, I ___.",
-          "opciones": ["haven't", "hasn't", "didn't", "don't"],
+          "opciones": ["haven't", "hasn't", "am not", "don't"],
           "correcta": 0,
           "explicacion": "La respuesta corta repite el auxiliar de la pregunta: Have you…? → No, I haven't."
         }
