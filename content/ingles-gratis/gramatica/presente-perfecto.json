@@ -1,0 +1,37 @@
+{
+  "borrador": true,
+  "titulo": "Presente perfecto en inglés: cuándo y cómo usarlo",
+  "descripcion": "Aprende el presente perfecto en inglés con have y has, ejemplos traducidos y dos preguntas para practicar.",
+  "secciones": [
+    {
+      "titulo": "Cómo se forma",
+      "parrafos": [
+        "Se forma con have o has y el participio del verbo. Usamos has con he, she e it, y have con los demás sujetos."
+      ]
+    },
+    {
+      "titulo": "Cuándo se usa",
+      "parrafos": [
+        "Sirve para hablar de algo que ya pasó y que sigue importando ahora, sin decir cuándo ocurrió."
+      ]
+    }
+  ],
+  "ejemplos": [
+    { "en": "I have visited London.", "es": "He visitado Londres." },
+    { "en": "She has finished her homework.", "es": "Ella ha terminado su tarea." }
+  ],
+  "quiz": [
+    {
+      "pregunta": "Completa la frase: She ___ finished her homework.",
+      "opciones": ["have", "has", "is"],
+      "correcta": 1,
+      "explicacion": "Con she usamos has: she has finished."
+    },
+    {
+      "pregunta": "¿Cuál frase está en presente perfecto?",
+      "opciones": ["I visited London.", "I have visited London.", "I visit London."],
+      "correcta": 1,
+      "explicacion": "El presente perfecto lleva have o has más el participio: have visited."
+    }
+  ]
+}
